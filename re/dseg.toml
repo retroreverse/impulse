@@ -1,0 +1,2100 @@
+# Turbo Pascal DGROUP global variable registry
+
+[[global]]
+offset = 0x0314
+name = "infield_seperators"
+type = "set of char"
+size = 32
+unit = "MYIO"
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x0334
+name = "vidseg"
+type = "word"
+size = 2
+unit = "MYIO"
+
+[[global]]
+offset = 0x0336
+name = "ismono"
+type = "boolean"
+size = 1
+unit = "MYIO"
+
+[[global]]
+offset = 0x0338
+name = "fuckedUp"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x033A
+name = "numMcis"
+type = "word"
+size = 2
+unit = "COMMON"
+
+[[global]]
+offset = 0x033C
+name = "inConfig"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x033D
+name = "allowabort"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x033E
+name = "echo"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x033F
+name = "hangup"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x0340
+name = "nofile"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x0341
+name = "onekcr"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x0342
+name = "onekda"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x0343
+name = "slogging"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x0344
+name = "sysopon"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x0345
+name = "wantout"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x0346
+name = "wcolor"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x0347
+name = "badfpath"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x0348
+name = "badufpath"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x0349
+name = "badini"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x034A
+name = "bchanged"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x034B
+name = "bnp"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x034C
+name = "cfo"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x034D
+name = "ch"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x034E
+name = "chatcall"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x034F
+name = "pauseme"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x0350
+name = "contlist"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x0351
+name = "croff"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x0352
+name = "ctrljoff"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x0353
+name = "cwindowon"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x0354
+name = "doneafternext"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x0355
+name = "doneday"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x0356
+name = "dosansion"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x0357
+name = "fastlogon"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x0358
+name = "hungup"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x0359
+name = "incom"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x035A
+name = "inwfcmenu"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x035B
+name = "lan"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x035C
+name = "lastcommandgood"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x035D
+name = "lastcommandovr"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x035E
+name = "macok"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x035F
+name = "mailread"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x0360
+name = "menuactiv"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x0361
+name = "scanfilemsg"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x0362
+name = "localioonly"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x0363
+name = "packbasesonly"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x0364
+name = "newmenutoload"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x0365
+name = "nightly"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x0366
+name = "overlayinems"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x0367
+name = "outcom"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x0368
+name = "printingfile"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x0369
+name = "quitafterdone"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x036A
+name = "reading_a_msg"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x036B
+name = "readingmail"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x036C
+name = "read_with_mci"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x036D
+name = "shutupchatcall"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x036E
+name = "trapping"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x036F
+name = "useron"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x0370
+name = "wantfilename"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x0371
+name = "wasnewuser"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x0372
+name = "write_msg"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x0373
+name = "telluserevent"
+type = "byte"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x0374
+name = "exiterrors"
+type = "byte"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x0375
+name = "exitnormal"
+type = "byte"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x0376
+name = "cursorthere"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x0AC0
+name = "_brd_opened"
+type = "boolean"
+size = 1
+unit = "MAIL0"
+
+[[global]]
+offset = 0x0AC2
+name = "oldnummsgs"
+type = "integer"
+size = 2
+unit = "MAIL0"
+
+[[global]]
+offset = 0x0AC4
+name = "gotlastmheader"
+type = "boolean"
+size = 1
+unit = "MAIL0"
+
+[[global]]
+offset = 0x0AC6
+name = "ulffopen1"
+type = "boolean"
+size = 1
+unit = "FILE0"
+
+[[global]]
+offset = 0x0AFA
+name = "com_installed"
+type = "Boolean"
+size = 1
+unit = "TMPCOM"
+
+[[global]]
+offset = 0x0AFB
+name = "usefossil"
+type = "boolean"
+size = 1
+unit = "TMPCOM"
+
+[[global]]
+offset = 0x0B1C
+name = "progname"
+type = "string[7]"
+size = 8
+unit = "RECORDS"
+
+[[global]]
+offset = 0x0B24
+name = "acronym"
+type = "string[3]"
+size = 4
+unit = "RECORDS"
+
+[[global]]
+offset = 0x0B28
+name = "ver"
+type = "string[7]"
+size = 8
+unit = "RECORDS"
+
+[[global]]
+offset = 0x0B30
+name = "copyright"
+type = "string[37]"
+size = 38
+unit = "RECORDS"
+
+[[global]]
+offset = 0x0B56
+name = "verdate"
+type = "string[8]"
+size = 9
+unit = "RECORDS"
+
+[[global]]
+offset = 0x0B60
+name = "OvrResult"
+type = "?"
+size = 2
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x0B62
+name = "OvrEmsPages"
+type = "?"
+size = 2
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x0B64
+name = "OvrTrapCount"
+type = "?"
+size = 2
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x0B66
+name = "OvrLoadCount"
+type = "?"
+size = 2
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x0B68
+name = "OvrFileMode"
+type = "?"
+size = 8
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x0B70
+name = "OvrCodeList"
+type = "?"
+size = 2
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x0B72
+name = "OvrHeapSize"
+type = "?"
+size = 2
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x0B74
+name = "OvrDebugPtr"
+type = "?"
+size = 4
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x0B78
+name = "OvrHeapOrg"
+type = "?"
+size = 2
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x0B7A
+name = "OvrHeapPtr"
+type = "?"
+size = 2
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x0B7C
+name = "OvrHeapEnd"
+type = "?"
+size = 2
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x0B7E
+name = "OvrLoadList"
+type = "?"
+size = 2
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x0B80
+name = "OvrDosHandle"
+type = "?"
+size = 2
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x0B82
+name = "OvrEmsHandle"
+type = "?"
+size = 2
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x0B84
+name = "HeapOrg"
+type = "?"
+size = 4
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x0B88
+name = "HeapPtr"
+type = "?"
+size = 4
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x0B8C
+name = "HeapEnd"
+type = "?"
+size = 4
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x0B90
+name = "FreeList"
+type = "?"
+size = 4
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x0B94
+name = "FreeZero"
+type = "?"
+size = 4
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x0B98
+name = "HeapError"
+type = "?"
+size = 4
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x0B9C
+name = "ExitProc"
+type = "?"
+size = 4
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x0BA0
+name = "ExitCode"
+type = "?"
+size = 2
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x0BA2
+name = "ErrorAddr"
+type = "?"
+size = 4
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x0BA6
+name = "PrefixSeg"
+type = "?"
+size = 2
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x0BA8
+name = "StackLimit"
+type = "?"
+size = 2
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x0BAA
+name = "InOutRes"
+type = "?"
+size = 2
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x0BAC
+name = "RandSeed"
+type = "?"
+size = 4
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x0BB0
+name = "SelectorInc"
+type = "?"
+size = 2
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x0BB2
+name = "Seg0040"
+type = "?"
+size = 2
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x0BB4
+name = "SegA000"
+type = "?"
+size = 2
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x0BB6
+name = "SegB000"
+type = "?"
+size = 2
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x0BB8
+name = "SegB800"
+type = "?"
+size = 2
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x0BBA
+name = "Test8086"
+type = "?"
+size = 1
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x0BBB
+name = "Test8087"
+type = "?"
+size = 1
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x0BBC
+name = "FileMode"
+type = "?"
+size = 4
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x0BC0
+name = "ExecFirst"
+type = "boolean"
+size = 1
+unit = "IMP"
+
+[[global]]
+offset = 0x0BC2
+name = "NewMenuCmd"
+type = "string[80]"
+size = 81
+unit = "IMP"
+
+[[global]]
+offset = 0x0C5C
+name = "uf"
+type = "file of userrec"
+size = 128
+unit = "COMMON"
+
+[[global]]
+offset = 0x0CDC
+name = "bf"
+type = "file of boardrec"
+size = 128
+unit = "COMMON"
+
+[[global]]
+offset = 0x0D5C
+name = "xf"
+type = "file of protrec"
+size = 128
+unit = "COMMON"
+
+[[global]]
+offset = 0x0DDC
+name = "ulf"
+type = "file of ulrec"
+size = 128
+unit = "COMMON"
+
+[[global]]
+offset = 0x0E5C
+name = "ulff"
+type = "file of ulfrec"
+size = 128
+unit = "COMMON"
+
+[[global]]
+offset = 0x0EDC
+name = "sf"
+type = "file of smalrec"
+size = 128
+unit = "COMMON"
+
+[[global]]
+offset = 0x0F5C
+name = "verbf"
+type = "file of verbrec"
+size = 128
+unit = "COMMON"
+
+[[global]]
+offset = 0x0FDC
+name = "multinodef"
+type = "file of noderec"
+size = 128
+unit = "COMMON"
+
+[[global]]
+offset = 0x105C
+name = "clasicnode"
+type = "astr"
+size = 161
+unit = "COMMON"
+
+[[global]]
+offset = 0x10FE
+name = "mixf"
+type = "file"
+size = 128
+unit = "COMMON"
+
+[[global]]
+offset = 0x117E
+name = "brdf"
+type = "file"
+size = 128
+unit = "COMMON"
+
+[[global]]
+offset = 0x11FE
+name = "sysopf"
+type = "text"
+size = 256
+unit = "COMMON"
+
+[[global]]
+offset = 0x12FE
+name = "sysopf1"
+type = "text"
+size = 256
+unit = "COMMON"
+
+[[global]]
+offset = 0x13FE
+name = "trapfile"
+type = "text"
+size = 256
+unit = "COMMON"
+
+[[global]]
+offset = 0x14FE
+name = "cf"
+type = "text"
+size = 256
+unit = "COMMON"
+
+[[global]]
+offset = 0x15FE
+name = "small"
+type = "smalrec"
+size = 40
+unit = "COMMON"
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x1626
+name = "status"
+type = "^systatRec"
+size = 4
+unit = "COMMON"
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x162A
+name = "strings"
+type = "^fstringRec"
+size = 4
+unit = "COMMON"
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x162E
+name = "modemr"
+type = "modemrec"
+size = 212
+unit = "COMMON"
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x1702
+name = "fidor"
+type = "fidorec"
+size = 2048
+unit = "COMMON"
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x1F02
+name = "thisuser"
+type = "userrec"
+size = 844
+unit = "COMMON"
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x224E
+name = "zscanr"
+type = "zscanrec"
+size = 1588
+unit = "COMMON"
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x2882
+name = "msg_on"
+type = "integer"
+size = 2
+unit = "COMMON"
+
+[[global]]
+offset = 0x2884
+name = "events"
+type = "array[0..maxevents] of ^eventrec"
+size = 44
+unit = "COMMON"
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x28B0
+name = "numevents"
+type = "integer"
+size = 2
+unit = "COMMON"
+
+[[global]]
+offset = 0x28B2
+name = "protocol"
+type = "protrec"
+size = 506
+unit = "COMMON"
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x2AAC
+name = "numprotocols"
+type = "integer"
+size = 2
+unit = "COMMON"
+
+[[global]]
+offset = 0x2AAE
+name = "memuboard"
+type = "ulrec"
+size = 238
+unit = "COMMON"
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x2B9C
+name = "tempuboard"
+type = "ulrec"
+size = 238
+unit = "COMMON"
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x2C8A
+name = "readuboard"
+type = "integer"
+size = 2
+unit = "COMMON"
+
+[[global]]
+offset = 0x2C8C
+name = "maxulb"
+type = "integer"
+size = 2
+unit = "COMMON"
+
+[[global]]
+offset = 0x2C8E
+name = "fileboard"
+type = "integer"
+size = 2
+unit = "COMMON"
+
+[[global]]
+offset = 0x2C90
+name = "memboard"
+type = "boardrec"
+size = 256
+unit = "COMMON"
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x2D90
+name = "readboard"
+type = "integer"
+size = 2
+unit = "COMMON"
+
+[[global]]
+offset = 0x2D92
+name = "numboards"
+type = "integer"
+size = 2
+unit = "COMMON"
+
+[[global]]
+offset = 0x2D94
+name = "board"
+type = "integer"
+size = 2
+unit = "COMMON"
+
+[[global]]
+offset = 0x2D96
+name = "ccboards"
+type = "array[0..1,1..maxboards] of byte"
+size = 508
+unit = "COMMON"
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x2F92
+name = "ccuboards"
+type = "array[0..1,0..maxuboards] of byte"
+size = 510
+unit = "COMMON"
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x3190
+name = "nuOrder"
+type = "array[1..26] of byte"
+size = 26
+unit = "COMMON"
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x31AA
+name = "spd"
+type = "string[80]"
+size = 81
+unit = "COMMON"
+
+[[global]]
+offset = 0x31FC
+name = "mintabloaded"
+type = "word"
+size = 2
+unit = "COMMON"
+
+[[global]]
+offset = 0x31FE
+name = "mintaboffset"
+type = "longint"
+size = 4
+unit = "COMMON"
+
+[[global]]
+offset = 0x3202
+name = "mintab"
+type = "array[0..99] of msgindexrec"
+size = 2600
+unit = "COMMON"
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x3C2A
+name = "himsg"
+type = "longint"
+size = 4
+unit = "COMMON"
+
+[[global]]
+offset = 0x3C2E
+name = "himintab"
+type = "longint"
+size = 4
+unit = "COMMON"
+
+[[global]]
+offset = 0x3C32
+name = "buf"
+type = "string[255]"
+size = 256
+unit = "COMMON"
+
+[[global]]
+offset = 0x3D32
+name = "sitedatetime"
+type = "packdatetime"
+size = 6
+unit = "COMMON"
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x3D38
+name = "cmdlist"
+type = "string"
+size = 256
+unit = "COMMON"
+
+[[global]]
+offset = 0x3E38
+name = "irt"
+type = "string"
+size = 256
+unit = "COMMON"
+
+[[global]]
+offset = 0x3F38
+name = "lastname"
+type = "string"
+size = 256
+unit = "COMMON"
+
+[[global]]
+offset = 0x4038
+name = "lastuname"
+type = "string"
+size = 256
+unit = "COMMON"
+
+[[global]]
+offset = 0x4138
+name = "ll"
+type = "string"
+size = 256
+unit = "COMMON"
+
+[[global]]
+offset = 0x4238
+name = "start_dir"
+type = "string"
+size = 256
+unit = "COMMON"
+
+[[global]]
+offset = 0x4338
+name = "tim"
+type = "datetimerec"
+size = 16
+unit = "COMMON"
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x4348
+name = "timeon"
+type = "datetimerec"
+size = 16
+unit = "COMMON"
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x4358
+name = "choptime"
+type = "real"
+size = 6
+unit = "COMMON"
+
+[[global]]
+offset = 0x435E
+name = "extratime"
+type = "real"
+size = 6
+unit = "COMMON"
+
+[[global]]
+offset = 0x4364
+name = "freetime"
+type = "real"
+size = 6
+unit = "COMMON"
+
+[[global]]
+offset = 0x436A
+name = "oltime"
+type = "real"
+size = 6
+unit = "COMMON"
+
+[[global]]
+offset = 0x4370
+name = "answerbaud"
+type = "integer"
+size = 2
+unit = "COMMON"
+
+[[global]]
+offset = 0x4372
+name = "exteventtime"
+type = "integer"
+size = 2
+unit = "COMMON"
+
+[[global]]
+offset = 0x4374
+name = "chatt"
+type = "integer"
+size = 2
+unit = "COMMON"
+
+[[global]]
+offset = 0x4376
+name = "etoday"
+type = "integer"
+size = 2
+unit = "COMMON"
+
+[[global]]
+offset = 0x4378
+name = "ftoday"
+type = "integer"
+size = 2
+unit = "COMMON"
+
+[[global]]
+offset = 0x437A
+name = "lastprot"
+type = "integer"
+size = 2
+unit = "COMMON"
+
+[[global]]
+offset = 0x437C
+name = "ldate"
+type = "integer"
+size = 2
+unit = "COMMON"
+
+[[global]]
+offset = 0x437E
+name = "lil"
+type = "integer"
+size = 2
+unit = "COMMON"
+
+[[global]]
+offset = 0x4380
+name = "mread"
+type = "integer"
+size = 2
+unit = "COMMON"
+
+[[global]]
+offset = 0x4382
+name = "pap"
+type = "integer"
+size = 2
+unit = "COMMON"
+
+[[global]]
+offset = 0x4384
+name = "ptoday"
+type = "integer"
+size = 2
+unit = "COMMON"
+
+[[global]]
+offset = 0x4386
+name = "realdsl"
+type = "integer"
+size = 2
+unit = "COMMON"
+
+[[global]]
+offset = 0x4388
+name = "realsl"
+type = "integer"
+size = 2
+unit = "COMMON"
+
+[[global]]
+offset = 0x438A
+name = "usernum"
+type = "integer"
+size = 2
+unit = "COMMON"
+
+[[global]]
+offset = 0x438C
+name = "bread"
+type = "integer"
+size = 2
+unit = "COMMON"
+
+[[global]]
+offset = 0x438E
+name = "bwant"
+type = "integer"
+size = 2
+unit = "COMMON"
+
+[[global]]
+offset = 0x4390
+name = "readpmnu"
+type = "char"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x4391
+name = "filemnu"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x4392
+name = "filepmnu"
+type = "char"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x4393
+name = "nuvpmnu"
+type = "char"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x4394
+name = "chelplevel"
+type = "byte"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x4395
+name = "curco"
+type = "byte"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x4396
+name = "elevel"
+type = "byte"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x4397
+name = "tshuttlelogon"
+type = "byte"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x4398
+name = "thisnode"
+type = "integer"
+size = 2
+unit = "COMMON"
+
+[[global]]
+offset = 0x439A
+name = "nodeinfo"
+type = "noderec"
+size = 114
+unit = "COMMON"
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x440C
+name = "lastcalled"
+type = "string[36]"
+size = 37
+unit = "COMMON"
+
+[[global]]
+offset = 0x4431
+name = "mConf"
+type = "byte"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x4432
+name = "fConf"
+type = "byte"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x4434
+name = "prmp"
+type = "^promptRec"
+size = 4
+unit = "COMMON"
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x4438
+name = "areanum"
+type = "^areaRec"
+size = 4
+unit = "COMMON"
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x443C
+name = "mciList"
+type = "array[1..255] of ^mciType"
+size = 1020
+unit = "COMMON"
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x4838
+name = "tasker"
+type = "byte"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x483A
+name = "osName"
+type = "string[7]"
+size = 8
+unit = "COMMON"
+
+[[global]]
+offset = 0x4842
+name = "first_time"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x4844
+name = "menustack"
+type = "array[1..8] of string[12]"
+size = 104
+unit = "COMMON"
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x48AC
+name = "menustackptr"
+type = "integer"
+size = 2
+unit = "COMMON"
+
+[[global]]
+offset = 0x48AE
+name = "last_menu"
+type = "string"
+size = 256
+unit = "COMMON"
+
+[[global]]
+offset = 0x49AE
+name = "curmenu"
+type = "string"
+size = 256
+unit = "COMMON"
+
+[[global]]
+offset = 0x4AAE
+name = "menur"
+type = "menurec"
+size = 322
+unit = "COMMON"
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x4BF0
+name = "cmdr"
+type = "array[1..50] of commandrec"
+size = 12050
+unit = "COMMON"
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x7B02
+name = "noc"
+type = "integer"
+size = 2
+unit = "COMMON"
+
+[[global]]
+offset = 0x7B04
+name = "fqarea"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x7B05
+name = "mqarea"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x7B06
+name = "doit"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x7B07
+name = "doitt"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x7B08
+name = "newdate"
+type = "string[8]"
+size = 9
+unit = "COMMON"
+
+[[global]]
+offset = 0x7B12
+name = "lrn"
+type = "integer"
+size = 2
+unit = "COMMON"
+
+[[global]]
+offset = 0x7B14
+name = "lfn"
+type = "string"
+size = 256
+unit = "COMMON"
+
+[[global]]
+offset = 0x7C14
+name = "batchtime"
+type = "real"
+size = 6
+unit = "COMMON"
+
+[[global]]
+offset = 0x7C1A
+name = "numbatchfiles"
+type = "integer"
+size = 2
+unit = "COMMON"
+
+[[global]]
+offset = 0x7C1C
+name = "batch"
+type = "array[1..20] of record"
+size = 1600
+unit = "COMMON"
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x825C
+name = "numubatchfiles"
+type = "integer"
+size = 2
+unit = "COMMON"
+
+[[global]]
+offset = 0x825E
+name = "ubatch"
+type = "array[1..maxubatchfiles] of record"
+size = 1140
+unit = "COMMON"
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x86D2
+name = "ubatchv"
+type = "array[1..maxubatchfiles] of ^verbrec"
+size = 80
+unit = "COMMON"
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x8722
+name = "hiubatchv"
+type = "integer"
+size = 2
+unit = "COMMON"
+
+[[global]]
+offset = 0x8724
+name = "hdrstr"
+type = "string[60]"
+size = 61
+unit = "COMMON"
+
+[[global]]
+offset = 0x8762
+name = "OldTempdir"
+type = "string"
+size = 256
+unit = "COMMON"
+
+[[global]]
+offset = 0x8862
+name = "tempdirchanged"
+type = "boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x8864
+name = "changeablemci"
+type = "string[30]"
+size = 31
+unit = "COMMON"
+
+[[global]]
+offset = 0x8884
+name = "spawn_check"
+type = "spawn_check_proc"
+size = 4
+unit = "EXEC"
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x8888
+name = "swap_prep"
+type = "prep_block"
+size = 2074
+unit = "EXEC"
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x90A2
+name = "scrlpt"
+type = "scrlptrtype"
+size = 4
+unit = "SCRLBK"
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x90A6
+name = "scrlatpt"
+type = "scrlattrpttype"
+size = 4
+unit = "SCRLBK"
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x90AA
+name = "curscrlline"
+type = "integer"
+size = 2
+unit = "SCRLBK"
+
+[[global]]
+offset = 0x90AC
+name = "topscrline"
+type = "integer"
+size = 2
+unit = "SCRLBK"
+
+[[global]]
+offset = 0x90AE
+name = "amtscrllines"
+type = "integer"
+size = 2
+unit = "SCRLBK"
+
+[[global]]
+offset = 0x90B0
+name = "bottombuffer"
+type = "integer"
+size = 2
+unit = "SCRLBK"
+
+[[global]]
+offset = 0x90B2
+name = "topbuffer"
+type = "integer"
+size = 2
+unit = "SCRLBK"
+
+[[global]]
+offset = 0x90B4
+name = "myscrolly"
+type = "byte"
+size = 1
+unit = "SCRLBK"
+
+[[global]]
+offset = 0x90B5
+name = "okscrollback"
+type = "boolean"
+size = 1
+unit = "SCRLBK"
+
+[[global]]
+offset = 0x90B6
+name = "beforeview"
+type = "boolean"
+size = 1
+unit = "SCRLBK"
+
+[[global]]
+offset = 0x90BA
+name = "SAUCE"
+type = "SAUCERec"
+size = 128
+unit = "ASMSAUCE"
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x913A
+name = "CMT"
+type = "CMTBlock"
+size = 728
+unit = "ASMSAUCE"
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0x9412
+name = "f2key"
+type = "byte"
+size = 1
+unit = "COMMON2"
+
+[[global]]
+offset = 0x94D6
+name = "gotcommand"
+type = "boolean"
+size = 1
+unit = "MENUS2"
+
+[[global]]
+offset = 0xA3FA
+name = "brdfnopen"
+type = "string"
+size = 256
+unit = "MAIL0"
+
+[[global]]
+offset = 0xA4FA
+name = "lastmheader"
+type = "mheaderrec"
+size = 333
+unit = "MAIL0"
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0xA647
+name = "wasyourmsg"
+type = "boolean"
+size = 1
+unit = "MAIL0"
+
+[[global]]
+offset = 0xA648
+name = "lastfrom"
+type = "integer"
+size = 2
+unit = "MAIL0"
+
+[[global]]
+offset = 0xA64A
+name = "wind"
+type = "windowrec"
+size = 4004
+unit = "EXECBAT"
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0xB5EE
+name = "sx"
+type = "integer"
+size = 2
+unit = "EXECBAT"
+
+[[global]]
+offset = 0xB5F0
+name = "sy"
+type = "integer"
+size = 2
+unit = "EXECBAT"
+
+[[global]]
+offset = 0xB5F2
+name = "wascls"
+type = "boolean"
+size = 1
+unit = "EXECBAT"
+
+[[global]]
+offset = 0xB5F3
+name = "savtw"
+type = "boolean"
+size = 1
+unit = "EXECBAT"
+
+[[global]]
+offset = 0xB5F4
+name = "savcurwind"
+type = "integer"
+size = 2
+unit = "EXECBAT"
+
+[[global]]
+offset = 0xB5F6
+name = "dirinfo"
+type = "searchrec"
+size = 43
+unit = "FILE0"
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0xB621
+name = "found"
+type = "boolean"
+size = 1
+unit = "FILE0"
+
+[[global]]
+offset = 0xB6F4
+name = "mpcoder"
+type = "boolean"
+size = 1
+unit = "TMPCOM"
+
+[[global]]
+offset = 0xB6F6
+name = "mpcode"
+type = "array[1..6] of byte"
+size = 6
+unit = "TMPCOM"
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0xB6FC
+name = "fosport"
+type = "word"
+size = 2
+unit = "TMPCOM"
+
+[[global]]
+offset = 0xB6FE
+name = "regs"
+type = "registers"
+size = 362
+unit = "TMPCOM"
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0xB868
+name = "DosError"
+type = "?"
+size = 6
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0xB86E
+name = "OvrReadBuf"
+type = "?"
+size = 10
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0xB878
+name = "CheckBreak"
+type = "?"
+size = 1
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0xB879
+name = "CheckEOF"
+type = "?"
+size = 1
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0xB87A
+name = "DirectVideo"
+type = "?"
+size = 1
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0xB87B
+name = "CheckSnow"
+type = "?"
+size = 1
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0xB87C
+name = "LastMode"
+type = "?"
+size = 2
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0xB87E
+name = "TextAttr"
+type = "?"
+size = 2
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0xB880
+name = "WindMin"
+type = "?"
+size = 2
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0xB882
+name = "WindMax"
+type = "?"
+size = 84
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0xB8D6
+name = "Input"
+type = "?"
+size = 256
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0xB9D6
+name = "Output"
+type = "?"
+size = 256
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0xBAD6
+name = "SaveInt00"
+type = "?"
+size = 4
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0xBADA
+name = "SaveInt02"
+type = "?"
+size = 4
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0xBADE
+name = "SaveInt1B"
+type = "?"
+size = 4
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0xBAE2
+name = "SaveInt21"
+type = "?"
+size = 4
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0xBAE6
+name = "SaveInt23"
+type = "?"
+size = 4
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0xBAEA
+name = "SaveInt24"
+type = "?"
+size = 4
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0xBAEE
+name = "SaveInt34"
+type = "?"
+size = 4
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0xBAF2
+name = "SaveInt35"
+type = "?"
+size = 4
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0xBAF6
+name = "SaveInt36"
+type = "?"
+size = 4
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0xBAFA
+name = "SaveInt37"
+type = "?"
+size = 4
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0xBAFE
+name = "SaveInt38"
+type = "?"
+size = 4
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0xBB02
+name = "SaveInt39"
+type = "?"
+size = 4
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0xBB06
+name = "SaveInt3A"
+type = "?"
+size = 4
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0xBB0A
+name = "SaveInt3B"
+type = "?"
+size = 4
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0xBB0E
+name = "SaveInt3C"
+type = "?"
+size = 4
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0xBB12
+name = "SaveInt3D"
+type = "?"
+size = 4
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0xBB16
+name = "SaveInt3E"
+type = "?"
+size = 4
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0xBB1A
+name = "SaveInt3F"
+type = "?"
+size = 4
+comment = "size = gap to next public"
+
+[[global]]
+offset = 0xBB1E
+name = "SaveInt75"
+type = "?"
+size = 26
+comment = "size = gap to next public"
