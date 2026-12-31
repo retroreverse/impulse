@@ -1,3 +1,4 @@
+{ Local windows, cursor control and input fields. }
 {$A+,B+,F+,I+,L+,O+,R-,S-,V-}
 unit myio;
 
@@ -35,8 +36,9 @@ implementation
 Uses
    Common,   common5;
 
+{ Enable the hardware cursor. }
 procedure cursoron(b:boolean);
-var reg:registers;
+var reg:registers;  { Interrupt register values }
 begin
    with reg do begin
       if (b) then begin
@@ -53,6 +55,7 @@ begin
    cursorthere:=not cursorthere;
 end;
 
+{ Read a length-limited input field. }
 Function NInput(X,Y: Byte;StartStr,BackG,PassChar: String;MaxLen,StartPos:
                Integer;Ins: Boolean;
                var InputStatus: Byte):String;
@@ -60,12 +63,14 @@ var
  S      :String[80];
  ISB     :Byte;
 
+{ Extract the leftmost characters. }
 Function Left(s: String;nr: byte): String;
 begin
  Delete(s,nr+1,length(s));
  Left:=s;
 end;
 
+{ Extract part of a string. }
 Function Mid(s: String;nr,nr2: byte): String;
 begin
    Delete(s,1,nr-1);
@@ -73,14 +78,16 @@ begin
    Mid:=s;
 end;
 
+{ Write text at screen coordinates. }
 Procedure WriteXY(x,y: Byte;s: String);
 var
-loop:   Word;
+loop:   Word;  { Loop index }
 begin (* This can be _higly_ optimized *)
  for loop:=x to x+length(s)-1 do
  Mem[$B800:(loop-1)*2+(y-1)*160]:=Ord(S[loop-x+1]);
 end;
 
+{ Clear the display. }
 procedure clr(c:integer);
 var i,x,y:integer;
 begin
@@ -92,6 +99,7 @@ begin
    dec(pap,c);
 end;
 
+{ Select the normal cursor shape. }
 Procedure NormalCursor; Assembler;
 asm
  mov ah,1
@@ -100,6 +108,7 @@ asm
  int $10
 end;
 
+{ Select a block cursor. }
 Procedure BlockCursor; Assembler;
 asm
  mov ah,1
@@ -110,11 +119,11 @@ end;
 
 Var
 P         :Byte;
-Exit      :Boolean;
-ch        :Char;
-tmp,ext   :Char;
+Exit      :Boolean;  { Leave the field }
+ch        :Char;  { Input character }
+tmp,ext   :Char;  { File extension }
 t         :String[1];
-arrow     :boolean;
+arrow     :boolean;  { Arrow key pressed }
 
 begin
 
@@ -254,26 +263,30 @@ if (s=' ') then if (pynq('|NL|NLNull String?',true)) then s:='';
 NInput:=S;
 end;
 
+{ Edit a field on the local screen. }
 procedure infield1(x,y:byte; var s:string; len:integer);
-Var InputStat:Byte;
+Var InputStat:Byte;  { Argument to NInput }
 Begin
   s:=NInput(X,Y,S,'°','',len,0,True,InputStat);
 End;
 
+{ Edit a field on the local screen. }
 procedure infielde(var s:string; len:byte);
 begin
   infield1(wherex,wherey,s,len);
 end;
 
+{ Edit a field on the local screen. }
 procedure infield(var s:string; len:byte);
 begin
   s:=''; infielde(s,len);
 end;
 
+{ Write color-coded text to the console. }
 procedure cwrite(s:string);
 var i:integer;
     c:char;
-    lastb,lastc:boolean;
+    lastb,lastc:boolean;  { Previous display attribute }
 begin
   lastb:=FALSE; lastc:=FALSE;
   for i:=1 to length(s) do begin
@@ -295,14 +308,16 @@ begin
   end;
 end;
 
+{ Write color-coded text to the console. }
 procedure cwriteat(x,y:integer; s:string);
 begin
   gotoxy(x,y);
   cwrite(s);
 end;
 
+{ Measure visible text without formatting codes. }
 function cstringlength(s:string):integer;
-var len,i:integer;
+var len,i:integer;  { Data length }
 begin
   len:=length(s); i:=1;
   while (i<=length(s)) do begin
@@ -312,6 +327,7 @@ begin
   cstringlength:=len;
 end;
 
+{ Center text in the available width. }
 procedure cwritecentered(y:integer; s:string);
 begin
   cwriteat(40-(cstringlength(s) div 2),y,s);
@@ -322,9 +338,10 @@ end;
  *  ³ 1 ³   º 2 º   ° 3 °   ± 4 ±   ² 5 ²   Û 6 Û   º 7 º  ³ 8 ³
  *  ÀÄÄÄÙ   ÈÍÍÍ¼   °°°°°   ±±±±±   ²²²²²   ÛÛÛÛÛ   ÓÄÄÄ½  ÔÍÍÍ¾
  *}
+{ Draw a text-mode border. }
 procedure box(linetype,TLX,TLY,BRX,BRY:integer);
 var i,j:integer;
-    TL,TR,BL,BR,hline,vline:char;
+    TL,TR,BL,BR,hline,vline:char;  { Horizontal border, Vertical border }
 begin
   window(1,1,80,25);
   case linetype of
@@ -390,12 +407,14 @@ begin
                   else window(TLX,TLY,BRX,BRY);
 end;
 
+{ Locate text video memory. }
 procedure checkvidseg;
 begin
   if (mem[$0000:$0449]=7) then vidseg:=$B000 else vidseg:=$B800;
   ismono:=(vidseg=$B000);
 end;
 
+{ Save the current text screen. }
 procedure savescreen(var wind:windowrec; TLX,TLY,BRX,BRY:integer);
 var x,y,i:integer;
 begin
@@ -415,6 +434,7 @@ begin
     end;
 end;
 
+{ Select a text window. }
 procedure setwindow(var wind:windowrec; TLX,TLY,BRX,BRY,tcolr,bcolr,boxtype:integer);
 var i:integer;
 begin
@@ -426,6 +446,7 @@ begin
   box(boxtype,TLX,TLY,BRX,BRY);            { Set the border }
 end;
 
+{ Restore the previous window. }
 procedure removewindow(wind:windowrec);
 var TLX,TLY,BRX,BRY,x,y,i:integer;
 begin
@@ -447,8 +468,9 @@ begin
     end;
 end;
 
+{ Restore the saved text window. }
 procedure removewindow1(wind:windowrec);
-var oldx1,oldy1,oldx2,oldy2,sx,sy,sz:byte;
+var oldx1,oldy1,oldx2,oldy2,sx,sy,sz:byte;  { Argument to window, Saved cursor position, Data length }
 begin
   sx:=wherex; sy:=wherey; sz:=textattr;
   oldx1:=lo(windmin); oldy1:=hi(windmin);
@@ -460,6 +482,7 @@ begin
   gotoxy(sx,sy); textattr:=sz;
 end;
 
+{ Reposition the text window. }
 procedure movewindow(wind:windowrec; TLX,TLY:integer);
 var BRX,BRY,x,y,i:integer;
 begin

@@ -1,3 +1,4 @@
+{ Configurable prompt strings. }
 { String Editor }
 {$A+,B+,D-,F+,I+,L+,O+,R-,S-,V-}
 unit sysop2s;
@@ -16,9 +17,10 @@ const
   totalPages=20;
   sysStringsPerpage = 6;
 
-var isError : boolean;
-    eMsg    : string[40];
+var isError : boolean;  { Error pending }
+    eMsg    : string[40];  { Diagnostic text }
 
+{ Handle a prompt editor command. }
 procedure command2;
 begin
    if isError then sprint('|12'+eMsg)
@@ -27,29 +29,33 @@ begin
    sprompt('|U0Command|U9: |U1');
 end;
 
+{ Draw a prompt list row. }
 procedure middle2(c,t,s:string);
 begin
    sprint('|U0'+c+' |U9('+'|U0'+t+'|U9) |U1 - '+s);
 end;
 
+{ Edit a configuration string. }
 procedure instring(p:astr; var v:astr; len:integer);
-var changed:boolean;
+var changed:boolean;  { Unsaved edits }
 begin
    print('Enter new "'+p+'" string:');
    if (incom) then inputwnwc(v,len,changed)
    else v:=NInput(WhereX,WhereY,v,len);
 end;
 
+{ Locate a page of strings. }
 function lookupPage(count : integer) : byte;
 begin
    lookupPage := ((count-1) div 6)+1;
 end;
 
+{ Search prompt text. }
 function strSearch(startPos : byte; searchTxt : string;old : boolean) : integer;
 var isIn,
     count,
-    hold : byte;
-    go    : boolean;
+    hold : byte;  { Result of count }
+    go    : boolean;  { Continue processing }
 begin
    if searchTXT = '' then begin
       go := false;
@@ -81,13 +87,15 @@ begin
    end; { WHILE GO }
 end;
 
+{ Edit configurable prompt text. }
 procedure postring;
-var fstringf:file of fstringrec;
+var fstringf:file of fstringrec;  { File of fstring records }
     s : string[1];
-    onpage:integer;
+    onpage:integer;  { Entries on this page }
     c:char;
-    abort,next,done:boolean;
+    abort,next,done:boolean;  { Cancellation requested, Skip to the next entry, Loop exit flag }
 
+  { Display the available strings. }
   procedure showstrings;
   const globalKeys='QSROGJ?[]';
   begin
@@ -301,10 +309,11 @@ var fstringf:file of fstringrec;
       end;
   end;
 
+  { Edit configurable prompt text. }
   procedure dostringstuff;
   var str,
-      lu : string[80];
-      jt : integer;
+      lu : string[80];  { Argument to instring }
+      jt : integer;  { Result of strStringToWord }
   begin
     str := '';
     case c of

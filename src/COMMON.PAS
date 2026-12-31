@@ -1,3 +1,4 @@
+{ Shared session state, access checks and terminal I/O. }
 (* Common Procedures *)
 {$A+,B+,F+,I+,L-,O+,R-,S-,V-}
 unit common;
@@ -50,17 +51,17 @@ var uf:file of userrec;           { USER.LST                              }
     ulff:file of ulfrec;          { *.DIR                                 }
     sf:file of smalrec;           { NAMES.LST                             }
     verbf:file of verbrec;        { VERBOSE.DAT                           }
-    multinodef:file of noderec;
-    clasicnode:astr;
+    multinodef:file of noderec;  { File of node records }
+    clasicnode:astr;  { Node identification string }
     mixf:file;                    { *.MIX                                 }
     brdf:file;                    { *.BRD                                 }
     sysopf,                       { SYSOP.LOG                             }
     sysopf1,                      { SLOGxxxx.LOG                          }
     trapfile,                     { TRAP*.MSG                             }
     cf:text;                      { CHAT*.MSG                             }
-    small:smalrec;
-    status:^systatRec;
-    strings:^fstringRec;
+    small:smalrec;  { Short account entry }
+    status:^systatRec;  { Account state }
+    strings:^fstringRec;  { Record for strings }
     modemr:modemrec;              { modem configuration                   }
     fidor:fidorec;                { FidoNet information                   }
     thisuser:userrec;             { user's account records                }
@@ -70,7 +71,7 @@ var uf:file of userrec;           { USER.LST                              }
     msg_on:integer;               { current message being read            }
 
     { EVENTS }
-    events:array[0..maxevents] of ^eventrec;
+    events:array[0..maxevents] of ^eventrec;  { Scheduled event entries }
     numevents:integer;            { # of events                           }
 
     { PROTOCOLS }
@@ -90,9 +91,9 @@ var uf:file of userrec;           { USER.LST                              }
     board:integer;                { message base user is in               }
 
     { FILE/MESSAGE BASE COMPRESSION TABLES }
-    ccboards:array[0..1,1..maxboards] of byte;
-    ccuboards:array[0..1,0..maxuboards] of byte;
-    nuOrder:array[1..26] of byte;
+    ccboards:array[0..1,1..maxboards] of byte;  { Available area numbers }
+    ccuboards:array[0..1,0..maxuboards] of byte;  { Available area numbers }
+    nuOrder:array[1..26] of byte;  { New user question order }
 
     spd:string[80];                { current modem speed, "KB" for local   }
 
@@ -124,7 +125,7 @@ var uf:file of userrec;           { USER.LST                              }
     choptime,                     { time to chop off for system events    }
     extratime,                    { extra time - given by F7/F8, etc      }
     freetime,                     { free time                             }
-    oltime:real;
+    oltime:real;  { Time online }
 
     answerbaud,                   { baud rate to answer the phone at      }
     exteventtime,                 { # minutes before external event       }
@@ -143,35 +144,35 @@ var uf:file of userrec;           { USER.LST                              }
     usernum:integer;              { user's user number                    }
 
     bread,                        { board loaded, or -1 for e-mail        }
-    bwant:integer;
+    bwant:integer;  { Requested message board }
 
     readpmnu : char;              { 2nd char in command str for readp.mnu }
-    filemnu  : boolean;
+    filemnu  : boolean;  { File menu active }
     filepmnu : char;              { 2nd char in command str for filep.mnu }
-    nuvpmnu : char;
+    nuvpmnu : char;  { Nuvpmnu character }
 
     chelplevel,                   { current help level                    }
     curco,                        { current ANSI color                    }
     elevel,                       { ERRORLEVEL to exit with               }
     tshuttlelogon:byte;           { type of special Shuttle Logon command }
-    thisnode:integer;
-    nodeinfo:noderec;
+    thisnode:integer;  { Local node number }
+    nodeinfo:noderec;  { Node status }
 
     { misc shit }
-    lastcalled : string[36];
+    lastcalled : string[36];  { Previous caller name }
 
     { conf shit }
     mConf,
-    fConf : byte;
+    fConf : byte;  { File conference number }
 
     { New pointer stuff }
-    prmp : ^promptRec;
-    areanum : ^areaRec;
-    mciList : array[1..255] of ^mciType;
+    prmp : ^promptRec;  { Record for prmp }
+    areanum : ^areaRec;  { Record for areanum }
+    mciList : array[1..255] of ^mciType;  { MCI substitution entries }
 {    strs : ^stringType;
     stringFile : file of stringType;}
     tasker : byte;                { multi tasker for use with time slices }
-    osName : string[7];
+    osName : string[7];  { Operating environment }
 const
     fuckedUp : boolean = false;
 
@@ -247,33 +248,33 @@ var
     cmdr:array[1..50] of commandrec; { command information                }
     noc:integer;                  { # of commands on menu                 }
     fqarea,mqarea:boolean;        { file/message quick area changes       }
-    doit,doitt:boolean;
+    doit,doitt:boolean;  { Operation requested }
     newdate:string[8];            { NewScan pointer date                  }
     lrn:integer;                  { last record # for recno/nrecno        }
     lfn:string;                     { last filename for recno/nrecno        }
 
     batchtime:real;               { }
     numbatchfiles:integer;        { # files in DL batch queue             }
-    batch:array[1..20] of record
-      fn:string[65];
-      section:integer;
-      pts:integer;
-      blks:longint;
-      tt:real;
+    batch:array[1..20] of record  { Batch transfer support }
+      fn:string[65];  { File name }
+      section:integer;  { File area number }
+      pts:integer;  { File credits }
+      blks:longint;  { Block count }
+      tt:real;  { Transfer time }
     end;
     numubatchfiles:integer;       { # files in UL batch queue }
-    ubatch:array[1..maxubatchfiles] of record
-      fn:string[12];
-      section:integer;
-      description:string[40];
-      vr:byte;
+    ubatch:array[1..maxubatchfiles] of record  { Pending uploads }
+      fn:string[12];  { File name }
+      section:integer;  { File area number }
+      description:string[40];  { Descriptive text }
+      vr:byte;  { Extended description reference }
     end;
-    ubatchv:array[1..maxubatchfiles] of ^verbrec;
-    hiubatchv:integer;
-    hdrstr:string[60];
-    OldTempdir:string;
-    tempdirchanged:boolean;
-    changeablemci:string[30];
+    ubatchv:array[1..maxubatchfiles] of ^verbrec;  { Extended upload descriptions }
+    hiubatchv:integer;  { Upper upload queue index }
+    hdrstr:string[60];  { Header string }
+    OldTempdir:string;  { Original working directory }
+    tempdirchanged:boolean;  { Working directory changed }
+    changeablemci:string[30];  { User-defined substitution }
 
 procedure loaduboard(i:integer);
 procedure loadboard(i:integer);
@@ -369,8 +370,9 @@ uses myio    , tmpcom  , Script  , common5 , scrlbk  ,
      common1 , ansidrv , common2 , mail3   , common3 ,
      menus   , menus2  , strproc, sys;
 
+{ Apply the selected validation settings to the account. }
 procedure autovalidate(var u:userrec; un:integer);
-var settings : set of uflags;
+var settings : set of uflags;  { Caller options }
     b:boolean;
 begin
    settings:=[rlogon,rchat,rvalidate,rbackspace,ramsg,rpostan,rpost,remail,
@@ -392,8 +394,9 @@ begin
    end;
 end;
 
+{ Load the selected file area's settings. }
 procedure loaduboard(i:integer);
-var ulfo:boolean;
+var ulfo:boolean;  { File area data was open }
 begin
    if (readuboard<>i) then begin
       ulfo:=(filerec(ulf).mode<>fmclosed);
@@ -408,8 +411,9 @@ begin
    end;
 end;
 
+{ Load the selected message area's settings. }
 procedure loadboard(i:integer);
-var bfo:boolean;
+var bfo:boolean;  { Board file was open }
 begin
    if (readboard<>i) then begin
       bfo := (filerec(bf).mode<>fmclosed);
@@ -421,6 +425,7 @@ begin
    end;
 end;
 
+{ Format command choices for display. }
 procedure lcmds(len,c:byte; c1,c2:string);
 var s:string;
 begin
@@ -430,6 +435,7 @@ begin
    if (c2<>'') then sprint('|U9[|U0'+c2[1]+'|U9]|U0'+copy(c2,2,lenn(c2)-1));
 end;
 
+{ Test access to the requested file area. }
 function fbaseac(b:byte):boolean;
 begin
    fbaseac:=FALSE;
@@ -438,6 +444,7 @@ begin
    fbaseac:=aacs(memuboard.acs);
 end;
 
+{ Test access to the requested message area. }
 function mbaseac(nb:integer):boolean;
 begin
    mbaseac:=FALSE;
@@ -447,9 +454,10 @@ begin
    end;
 end;
 
+{ Switch the active file area. }
 procedure changefileboard(b:integer);
 var s:string[20];
-    go:boolean;
+    go:boolean;  { Continue processing }
 begin
    go:=FALSE;
    if (b>=1) and (b<=maxulb) then
@@ -469,9 +477,10 @@ begin
    end;
 end;
 
+{ Switch the active message area. }
 procedure changeboard(b:integer);
 var s:string[20];
-    go:boolean;
+    go:boolean;  { Continue processing }
 begin
    go:=FALSE;
    if (b>=1) and (b<=numboards) then
@@ -491,30 +500,35 @@ begin
          end;
 end;
 
+{ Determine free disk space in kilobytes. }
 function freek(d:integer):longint;
 begin
    freek := diskfree(d) div 1024;
 end;
 
+{ Return total disk capacity in kilobytes. }
 function totalk(d:integer):longint;
 begin
    totalk := diskSize(d) div 1024;
 end;
 
+{ Check the caller's terminal capabilities. }
 function okansi:boolean;
 begin
    okansi := ((ansi in thisuser.ac) or (avatar in thisuser.ac));
 end;
 
+{ Check the caller's terminal capabilities. }
 function okavatar:boolean;
 begin
    okavatar := (avatar in thisuser.ac);
 end;
 
+{ Compute seconds left after session usage and time adjustments. }
 function nsl:real;
 var ddt,
-    dt:datetimerec;
-    beenon:real;
+    dt:datetimerec;  { Calendar and clock fields }
+    beenon:real;  { Result of dt2r }
 begin
    if ((useron) or (not inwfcmenu)) then begin
       getdatetime(dt);
@@ -525,8 +539,9 @@ begin
    else nsl:=3600.0
 end;
 
+{ Wait for an acknowledgement file. }
 function waitackfile:boolean;
-var rl:real;
+var rl:real;  { Timer sample }
 begin
    rl:=timer;
    waitackfile:=TRUE;
@@ -544,8 +559,9 @@ begin
    waitackfile:=FALSE;
 end;
 
+{ Start a file transfer. }
 procedure sendfilep(s:string);
-var f:file of char;
+var f:file of char;  { File of char records }
     c:char;
 begin
    assign(f,s);
@@ -567,10 +583,11 @@ begin
    end;
 end;
 
+{ Poll for a pending input character. }
 function cinkey:char;
-var tar:array[1..20] of char;
-    rl:real;
-    tarc:integer;
+var tar:array[1..20] of char;  { Character buffer }
+    rl:real;  { Timer sample }
+    tarc:integer;  { Character count }
     c:char;
 begin
    if (recom1(c)) then begin
@@ -590,6 +607,7 @@ begin
    else cinkey:=#0;
 end;
 
+{ Test whether a time falls within an interval. }
 function intime(tim:real; tim1,tim2:integer):boolean;
 (* "tim" is seconds (timer) time; tim1/tim2 are minutes time. *)
 begin
@@ -601,6 +619,7 @@ begin
    else if (tim<=tim1*60.0) and (tim>=tim2*60.0) then intime:=FALSE;
 end;
 
+{ Open the sysop log file. }
 procedure opensysopf;
 begin
    assign(sysopf,status^.trappath+'sysop.'+cstr(thisnode));
@@ -611,6 +630,7 @@ begin
    end;
 end;
 
+{ Strip terminal formatting from the text. }
 function stripcolor(o:string):string;
 var s:string;
     i:integer;
@@ -624,6 +644,7 @@ begin
    stripcolor:=s;
 end;
 
+{ Write an entry to the sysop log. }
 procedure sl1(s:string);
 begin
    if (slogging) then begin
@@ -634,11 +655,13 @@ begin
    end;
 end;
 
+{ Write an entry to the sysop log. }
 procedure sysoplog(s:string);
 begin
    sl1('   '+s);
 end;
 
+{ Fit a value to two digits. }
 function tch(s:string):string;
 begin
    if (length(s)>2) then s:=copy(s,length(s)-1,2)
@@ -646,9 +669,10 @@ begin
    tch:=s;
 end;
 
+{ Format the current date or time for display. }
 function time:string;
 var h,m,s:string[3];
-    hh,mm,ss,ss100:word;
+    hh,mm,ss,ss100:word;  { Clock fields }
 begin
    gettime(hh,mm,ss,ss100);
    str(hh,h);
@@ -657,10 +681,11 @@ begin
    time:= tch(h) + ':' + tch(m) + ':' + tch(s);
 end;
 
+{ Format the current date or time for display. }
 function date:string;
-var r:registers;
+var r:registers;  { DOS or BIOS register block }
     y,m,d:string[3];
-    yy,mm,dd,dow:word;
+    yy,mm,dd,dow:word;  { Calendar fields }
 begin
    getdate(yy,mm,dd,dow);
    str(yy-1900,y);
@@ -669,6 +694,7 @@ begin
    date:=tch(m)+'/'+tch(d)+'/'+tch(y);
 end;
 
+{ Parse a numeric string. }
 function value(s:string):longint;
 var i:longint;
     j:integer;
@@ -682,6 +708,7 @@ begin
    if (s='') then value:=0;
 end;
 
+{ Convert a number to text. }
 function cstr(i:longint):string;
 var c:string[16];
 begin
@@ -689,11 +716,13 @@ begin
   cstr:=c;
 end;
 
+{ Format a caller name. }
 function nam:string;
 begin
   nam := caps(thisuser.name)+' #'+cstr(usernum);
 end;
 
+{ Calculate the caller's age from the birth date. }
 function ageuser(bday:string):integer;
 var i:integer;
 begin
@@ -709,6 +738,7 @@ begin
   allcaps:=s;
 end;}
 
+{ Capitalize the words in a string. }
 function caps(s:string):string;
 var i:integer;
 begin
@@ -721,11 +751,13 @@ begin
   caps:=s;
 end;
 
+{ Test whether the year includes February 29. }
 function leapyear(yr:integer):boolean;
 begin
    leapyear:=(yr mod 4=0) and ((yr mod 100<>0) or (yr mod 400=0));
 end;
 
+{ Return the number of days in the requested month. }
 function days(mo,yr:integer):integer;
 var d:integer;
 begin
@@ -734,6 +766,7 @@ begin
    days:=d;
 end;
 
+{ Convert calendar information to a day count. }
 function daycount(mo,yr:integer):integer;
 var m,t:integer;
 begin
@@ -742,6 +775,7 @@ begin
    daycount:=t;
 end;
 
+{ Convert calendar information to a day count. }
 function daynum(dt:string):integer;
 var d,m,y,t,c:integer;
 begin
@@ -756,11 +790,12 @@ begin
    if y<1985 then daynum:=0;
 end;
 
+{ Format the current date or time for display. }
 function dat:string;
 const mon : array [1..12] of string[3] =
 	   ('Jan','Feb','Mar','Apr','May','Jun',
 	    'Jul','Aug','Sep','Oct','Nov','Dec');
-var ap : string;
+var ap : string;  { AM or PM suffix }
     i:integer;
     year,
     month,
@@ -769,7 +804,7 @@ var ap : string;
     hour,
     minute,
     second,
-    sec100:word;
+    sec100:word;  { Clock fields }
 begin
    getdate(year,month,day,dayofweek);
    gettime(hour,minute,second,sec100);
@@ -784,21 +819,25 @@ begin
              mon[month]+' '+cstr(day)+', '+cstr(year);
 end;
 
+{ Send the string over the serial line. }
 procedure pr1(s:string);
 var i:integer;
 begin
    for i:=1 to length(s) do sendcom1(s[i]);
 end;
 
+{ Output the supplied text. }
 procedure pr(s:string);
 begin
    pr1(s+#13);
 end;
 
+{ Build the terminal color sequence. }
 function getc(c:byte):string;
 const xclr: array[0..7] of char=('0','4','2','6','1','5','3','7');
 var s:string;
     b:boolean;
+   { Update the output position. }
    procedure adto(ss:string);
    begin
       if (s[length(s)]<>';') and (s[length(s)]<>'[') then s:=s+';';
@@ -822,6 +861,7 @@ begin
    getc:=s;
 end;
 
+{ Select the terminal color for output. }
 procedure setc(c:byte);
 var s:string;
     i:integer;
@@ -843,24 +883,28 @@ begin
    end;
 end;
 
+{ Select a color from the caller palette. }
 procedure cl(c:integer);
 begin
    if (c in [0..9]) then
       if (okansi) then setc(thisuser.cols[(color in thisuser.ac)][c]);
 end;
 
+{ Remove excess spaces from the text. }
 function sqoutsp(s:string):string;
 begin
    while (pos(' ',s)>0) do delete(s,pos(' ',s),1);
    sqoutsp:=s;
 end;
 
+{ Extract the drive number from a path. }
 function exdrv(s:string):byte;
 begin
    s:=fexpand(s);
    exdrv:=ord(s[1])-64;
 end;
 
+{ Write a prompt without advancing the line. }
 procedure prompt(s:string);
 var s1,s2:string;
     i:integer;
@@ -895,21 +939,25 @@ begin
       else write(trapfile,s);
 end;
 
+{ Output a line of text. }
 procedure print(s:string);
 begin
    prompt(s+^M^J);
 end;
 
+{ Advance to the next line. }
 procedure nl;
 begin
    prompt(^M^J);
 end;
 
+{ Write a prompt without advancing the line. }
 procedure prt(s:string);
 begin
    prompt(S);
 end;
 
+{ Replace a matching substring. }
 function substone(src,old,new:string):string;
 var p:integer;
 begin
@@ -923,6 +971,7 @@ begin
    substone:=src;
 end;
 
+{ Write a prompt without advancing the line. }
 procedure sprompt(s:string);
 var ss,sss:string;
     r,i,p1,p2,x,z:integer;
@@ -982,11 +1031,13 @@ begin
    end;
 end;
 
+{ Output a line of text. }
 procedure sprint(s:string);
 begin
    sprompt(s+^M^J);
 end;
 
+{ Display restriction information. }
 procedure prestrict(u:userrec);
 var r:uflags;
 begin
@@ -996,6 +1047,7 @@ begin
    writeln;
 end;
 
+{ Test for empty input. }
 function empty:boolean;
 var e:boolean;
 begin
@@ -1008,6 +1060,7 @@ begin
    empty:=e;
 end;
 
+{ Poll for a pending input character. }
 function inkey:char;
 var c:char;
 begin
@@ -1032,6 +1085,7 @@ begin
    else if (incom) then inkey:=cinkey;
 end;
 
+{ Process an output control character. }
 procedure docc2(c:char);
 var i:integer;
 begin
@@ -1048,6 +1102,7 @@ begin
    end;
 end;
 
+{ Emit one character. }
 procedure outkey(c:char);
 begin
    if (c=#29) then exit;
@@ -1063,9 +1118,10 @@ begin
    if (outcom) then sendcom1(c);
 end;
 
+{ Test whether the event runs today. }
 function checkeventday(i:integer; t:real):boolean;
 var s:string;
-    year,month,day,dayofweek:word;
+    year,month,day,dayofweek:word;  { Calendar fields }
     e:integer;
 begin
    checkeventday:=FALSE;
@@ -1086,6 +1142,7 @@ begin
    end;
 end;
 
+{ Check the advance warning interval. }
 function checkpreeventtime(i:integer; t:real):boolean;
 begin
    with events[i]^ do
@@ -1093,6 +1150,7 @@ begin
       else checkpreeventtime:=intime(timer+t,exectime-busytime,exectime);
 end;
 
+{ Check whether the event time has arrived. }
 function checkeventtime(i:integer; t:real):boolean;
 begin
    with events[i]^ do
@@ -1100,6 +1158,7 @@ begin
       else checkeventtime:=intime(timer+t,exectime,exectime+duration);
 end;
 
+{ Check for scheduled events that are due. }
 function checkevents(t:real):integer;
 var i:integer;
 begin
@@ -1116,6 +1175,7 @@ begin
    checkevents:=0;
 end;
 
+{ Interpret a display command. }
 procedure dm(i:string; var c:char);
 begin
    buf:=i;
@@ -1125,10 +1185,11 @@ begin
    end;
 end;
 
+{ Wait for a keypress. }
 procedure getkey(var c:char);
-var dt,ddt:datetimerec;
-    aphase,e:integer;
-    abort,next,b,tf,t1,bufalready:boolean;
+var dt,ddt:datetimerec;  { Calendar and clock fields }
+    aphase,e:integer;  { Parser phase }
+    abort,next,b,tf,t1,bufalready:boolean;  { Cancellation requested, Skip to the next entry, Buffer already populated }
 begin
    lil:=0;
    if (buf<>'') then begin
@@ -1198,6 +1259,7 @@ begin
    end;
 end;
 
+{ Clear the display. }
 Procedure ClearScreen(attr : Byte; ch : Char);
 begin
    Asm
@@ -1213,6 +1275,7 @@ begin
    goxy(1,1);
 end;
 
+{ Clear the display. }
 procedure cls;
 begin
    if okscrollback then begin
@@ -1233,12 +1296,14 @@ begin
    lil:=0;
 end;
 
+{ Toggle a user access flag. }
 procedure swac(var u:userrec; r:uflags);
 begin
    if (r in u.ac) then u.ac:=u.ac-[r]
    else u.ac:=u.ac+[r];
 end;
 
+{ Translate an access letter into a flag. }
 function tacch(c:char):uflags;
 begin
    case c of
@@ -1259,53 +1324,61 @@ begin
    end;
 end;
 
+{ Apply the access flag identified by a letter. }
 procedure acch(c:char; var u:userrec);
 begin
    swac(u,tacch(c));
 end;
 
+{ Choose between two labels using a Boolean value. }
 function aonoff(b:boolean; s1,s2:string):string;
 begin
    if (b) then aonoff:=s1
    else aonoff:=s2;
 end;
 
+{ Format a switch as on or off. }
 function onoff(b:boolean):string;
 begin
    if (b) then onoff:='On '
    else onoff:='Off';
 end;
 
+{ Format a Boolean as yes or no. }
 function syn(b:boolean):string;
 begin
    if (b) then syn:='Yes'
    else syn:='No ';
 end;
 
+{ Ask for confirmation. }
 procedure pyn(b:boolean);
 begin
   print(syn(b));
 end;
 
+{ Strip terminal formatting from the text. }
 function strippipes(s : string) : string;
 begin
    while (pos('|',s)<>0) do delete(s, pos('|',s), 3);
    strippipes := s;
 end;
 
+{ Measure visible text without formatting codes. }
 function pipelen(s : string) : byte;
 var i : byte;
-    len : byte;
+    len : byte;  { Data length }
 begin
    len := length(strippipes(s));
    pipelen := len;
 end;
 
+{ Ask for confirmation. }
 function pynq(s:string;Default:boolean):boolean;
 var c:char;
     xx,
     yy : byte;
-    stop : boolean;
+    stop : boolean;  { Stop requested }
 begin
    if (not hangup) then begin
       sprompt(s+' ');
@@ -1342,6 +1415,7 @@ begin
 end;
 
 
+{ Center text in the available width. }
 function centre(s:string):string;
 var i,j:integer;
 begin
@@ -1361,6 +1435,7 @@ begin
    centre:=s;
 end;
 
+{ Wait for a keypress. }
 procedure wkey(var abort,next:boolean);
 var c:char;
 begin
@@ -1386,6 +1461,7 @@ begin
    end;
 end;
 
+{ Format a time interval. }
 function ctim(rl:real):string;
 var h,m,s:string;
 begin
@@ -1396,15 +1472,18 @@ begin
    ctim:=h+':'+m+':'+s;
 end;
 
+{ Return the caller's remaining time. }
 function tlef:string;
 begin
    tlef:=ctim(nsl);
 end;
 
+{ Format a time interval. }
 function longtim(dt:datetimerec):string;
 var s:string;
     d:integer;
 
+   { Append a nonzero duration with its unit. }
    procedure ads(comma:boolean; i:integer; lab:string);
    begin
       if (i<>0) then begin
@@ -1432,11 +1511,13 @@ begin
    longtim:=s;
 end;
 
+{ Convert a date and time to a numeric value. }
 function dt2r(dt:datetimerec):real;
 begin
    with dt do dt2r:=day*86400.0+hour*3600.0+min*60.0+sec;
 end;
 
+{ Decode a numeric date and time. }
 procedure r2dt(r:real; var dt:datetimerec);
 begin
    with dt do begin
@@ -1447,6 +1528,7 @@ begin
    end;
 end;
 
+{ Calculate the time between timestamps. }
 procedure timediff(var dt:datetimerec; dt1,dt2:datetimerec);
 begin
    with dt do begin
@@ -1469,6 +1551,7 @@ begin
    end;
 end;
 
+{ Read the system date and time. }
 procedure getdatetime(var dt:datetimerec);
 var w1,w2,w3,w4:word;
 begin
@@ -1481,6 +1564,7 @@ begin
    end;
 end;
 
+{ Convert a number to text. }
 function cstrl(li:longint):string;
 var c:string;
 begin
@@ -1488,6 +1572,7 @@ begin
    cstrl:=c;
 end;
 
+{ Convert a number to text. }
 function cstrr(rl:real; base:integer):string;
 var i:integer;
     s:string;
@@ -1657,18 +1742,21 @@ begin
   wkey(abort,next);
 end;}
 
+{ Process display codes while writing text. }
 procedure printacr(s:string; var abort,next:boolean);
 var org:string;
-    p,op,rp,rop,nca:integer;
-    okdoit,sram,turnoff:boolean;
+    p,op,rp,rop,nca:integer;  { Operation code }
+    okdoit,sram,turnoff:boolean;  { Action permitted, Sram flag, Disable after processing }
 
+  { Draw a framed heading. }
   procedure doboxedtitle(s:string);
   const B_UL='Ö'; B_UR='·'; B_LL='Ó'; B_LR='½';
         B_TOP='Ä'; B_BOT='Ä'; B_LFT='º'; B_RGT='º';
   var b:array[0..7] of char;
-      x,numsp:integer;
+      x,numsp:integer;  { Space count }
       i:string;
 
+    { Write formatted text. }
     function ritr(c:char; l:integer):string;
     var s:string;
         i:integer;
@@ -1742,13 +1830,14 @@ begin
   croff:=FALSE;
 end;
 
+{ Display a text file to the caller. }
 procedure pfl(fn:string; var abort,next:boolean; cr:boolean);
-var fil:text;
+var fil:text;  { Input text stream }
     ofn:string;
     ls:string[255];
     ps:integer;
     c:char;
-    oldpause,oaa:boolean;
+    oldpause,oaa:boolean;  { Saved pause, Result of allowabort }
 begin
   printingfile:=TRUE;
   oaa:=allowabort;
@@ -1789,27 +1878,31 @@ begin
   redrawforansi;
 end;
 
+{ Check whether the file exists. }
 function exist(fn:string):boolean;
-var srec:searchrec;
+var srec:searchrec;  { DOS directory search result }
 begin
    exist := true;
    findfirst(fn,anyfile,srec);
    if doserror<>0 then exist := false;
 end;
 
+{ Display a text file to the caller. }
 procedure printfile(fn:string);
-var abort,next:boolean;
+var abort,next:boolean;  { Cancellation requested, Skip to the next entry }
 begin
    fn:=strAllCaps(fn);
    pfl(fn,abort,next,TRUE);
 end;
 
+{ Evaluate the access condition for this caller. }
 function aacs1(u:userrec; un:integer; s:string):boolean;
 var s1,s2:string;
     p1,p2,i,j:integer;
     c,c1,c2:char;
     b:boolean;
 
+  { Read the remainder of the expression. }
   procedure getrest;
   begin
     s1:=c;
@@ -1831,11 +1924,12 @@ var s1,s2:string;
     p2:=i;
   end;
 
+  { Test an access argument. }
   function argstat(s:string):boolean;
-  var vs:string;
-      year,month,day,dayofweek,hour,minute,second,sec100:word;
+  var vs:string;  { Numeric input }
+      year,month,day,dayofweek,hour,minute,second,sec100:word;  { Calendar fields, Clock fields }
       vsi:integer;
-      boolstate,res:boolean;
+      boolstate,res:boolean;  { Boolstate flag, Reserved space }
   begin
     boolstate:=(s[1]<>'!');
     if (not boolstate) then s:=copy(s,2,length(s)-1);
@@ -1915,13 +2009,15 @@ begin
   aacs1:=(not (pos('%',s)<>0));
 end;
 
+{ Evaluate the access condition for this caller. }
 function aacs(s:string):boolean;
 begin
   aacs:=aacs1(thisuser,usernum,s);
 end;
 
+{ Read a user record by number. }
 procedure loadurec(var u:userrec; i:integer);
-var ufo:boolean;
+var ufo:boolean;  { User file was open }
 begin
    ufo:=(filerec(uf).mode<>fmclosed);
    if (not ufo) then reset(uf);
@@ -1933,8 +2029,9 @@ begin
    if (not ufo) then close(uf);
 end;
 
+{ Write the user record back to disk. }
 procedure saveurec(u:userrec; i:integer);
-var ufo:boolean;
+var ufo:boolean;  { User file was open }
 begin
    ufo:=(filerec(uf).mode<>fmclosed);
    if (not ufo) then reset(uf);

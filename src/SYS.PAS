@@ -1,3 +1,4 @@
+{ Shared file and session initialization. }
 {$A+,B+,F+,I+,L+,O+,R-,S-,V-}
 {Init/Destroy}
 unit sys;
@@ -21,6 +22,7 @@ Procedure TimeSlice;
 
 implementation
 
+{ Initialize shared variables. }
 procedure sysInitVariables;
 begin
    new(strings);
@@ -29,6 +31,7 @@ begin
 {   new(strs);}
 end;
 
+{ Release shared variables. }
 procedure sysDestroyVariables;
 begin
    dispose(strings);
@@ -38,8 +41,9 @@ begin
 {   dispose(strs);}
 end;
 
+{ Close system files. }
 procedure sysDestroyFiles;
-var f : file;
+var f : file;  { Stream for status }
 begin
    if (status^.globaltrap) then
       if exist(status^.trappath+'trap.msg') then begin
@@ -53,8 +57,9 @@ begin
    end;
 end;
 
+{ Open the user record file. }
 procedure sysInitUserREcFile;
-var user : userREc;
+var user : userREc;  { Caller account }
 begin
    rewrite(uf);
    with user do begin
@@ -105,8 +110,9 @@ begin
    write(uf,user);
 end;
 
+{ Open the short record file. }
 procedure sysInitSmallRecFile;
-var small : smalRec;
+var small : smalRec;  { Short account entry }
 begin
    rewrite(sf);
    small.name := 'SYSOP';
@@ -115,6 +121,7 @@ begin
    write(sf,small);
 end;
 
+{ Open the message area file. }
 procedure sysInitMsgBoardFile;
 begin
    with memboard do begin
@@ -156,6 +163,7 @@ begin
    inc(numboards);
 end;
 
+{ Open the file area file. }
 procedure sysInitFileBoardFile;
 var s:string;
     i:integer;
@@ -184,13 +192,15 @@ begin
    inc(maxulb);
 end;
 
+{ Reset MCI substitutions. }
 procedure sysResetMciList;
-var cnt : word;
+var cnt : word;  { Number of entries }
 begin
    for cnt := NumMcis downto 1 do dispose(mciList[cnt]);    { dispose old mcis }
    numMcis := 0;
 end;
 
+{ Assign an MCI substitution. }
 procedure sysMciSet(code,value : string);
 begin
    inc(numMcis);
@@ -201,6 +211,7 @@ begin
    mciList[numMcis]^.isAction := false;
 end;
 
+{ Detect the active multitasker. }
 Function FindTasker : Byte; Assembler;
 Asm
     MOV   AX, $3001
@@ -237,6 +248,7 @@ Asm
 @EXIT:
     MOV   AL, TASKER
 End;
+{ Yield processor time to the multitasker. }
 Procedure TimeSlice; Assembler;
 Asm
     CMP   TASKER, 0

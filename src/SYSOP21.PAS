@@ -1,3 +1,4 @@
+{ Security level ranges. }
 {$A+,B+,D-,E+,F+,I+,L+,N-,O+,R-,S-,V-}
 unit sysop21;
 
@@ -11,13 +12,15 @@ procedure getsecrange(editing:astr; var sec:secrange);
 
 implementation
 
+{ Read a security level range. }
 procedure getsecrange(editing:astr; var sec:secrange);
 var pag:byte;
     c:char;
     i,j,k:byte;
     h:integer;
-    abort,next,done:boolean;
+    abort,next,done:boolean;  { Cancellation requested, Skip to the next entry, Loop exit flag }
 
+   { Display the security level range. }
    procedure showsecrange(beg:byte);
    var s:astr;
       i,j:byte;

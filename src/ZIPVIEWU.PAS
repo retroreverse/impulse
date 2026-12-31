@@ -1,3 +1,4 @@
+{ ZIP directory display. }
 {$A+,B+,F+,I-,L+,O+,R-,S+,V-}
 UNIT zipviewu;
 
@@ -11,19 +12,22 @@ IMPLEMENTATION
 
 CONST hexdigit : ARRAY[0..15] OF CHAR = '0123456789abcdef';
 
+{ Format a byte in hexadecimal. }
 FUNCTION hexbyte(b: byte): STRING;                        (* Byte to Hexbyte *)
 BEGIN
    hexbyte := hexdigit[b SHR 4]+hexdigit[b AND $f];
 END;
 
+{ Format a long integer in hexadecimal. }
 FUNCTION hexlong(l: LONGINT): STRING;                  (* Longint to Hexlong *)
 VAR n : ARRAY[1..4] OF BYTE ABSOLUTE l;
 BEGIN
    hexlong := hexbyte(n[4])+hexbyte(n[3])+hexbyte(n[2])+hexbyte(n[1]);
 END;
 
+{ Decode DOS file attributes. }
 FUNCTION b2attr(a,g: BYTE): STRING;                     (* Byte to Attribute *)
-VAR attr : STRING[5];
+VAR attr : STRING[5];  { Display or file attributes }
 BEGIN
    attr := '--w- ';
    IF (g AND 1)=1 THEN attr[5]:='*';                          (* Encrypted? *)
@@ -34,6 +38,7 @@ BEGIN
    b2attr := attr;
 END;
 
+{ Decode a DOS date word. }
 FUNCTION w2date(d: WORD): STRING;                            (* Word to Date *)
 VAR s : STRING;
 BEGIN
@@ -43,6 +48,7 @@ BEGIN
    w2date := s;
 END;
 
+{ Decode a DOS time word. }
 FUNCTION w2time(t: WORD): STRING;                            (* Word to Time *)
 VAR s : STRING;
 BEGIN
@@ -51,6 +57,7 @@ BEGIN
    w2time := s;
 END;
 
+{ List ZIP archive members. }
 PROCEDURE zipview(zipfile: STRING);                     (* View the ZIP File *)
   CONST lsig = $04034B50;                                 (* Local Signature *)
         csig = $02014b50;                               (* Central Signature *)
@@ -107,6 +114,7 @@ CONST comptypes : ARRAY[0..8] OF STRING[7] =            (* Compression Types *)
                    'NotSure',                        (* Unknown at this time *)
                    'DeflatN');                                   (* Deflated *)
 
+   { Seek to an archive entry. }
    FUNCTION seekc(VAR f: FILE): BOOLEAN;
    VAR curpos  : LONGINT;                           (* current file position *)
        buf     : lheader;                   (* Temporary local header record *)
@@ -132,7 +140,7 @@ CONST comptypes : ARRAY[0..8] OF STRING[7] =            (* Compression Types *)
       END;
    END;
 
-  VAR curpos : LONGINT;
+  VAR curpos : LONGINT;  { Current position }
 
 BEGIN
    numfiles := 0;      (* Counter of Number of Files to Determine When Done *)

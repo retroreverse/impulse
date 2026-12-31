@@ -1,3 +1,4 @@
+{ External protocol editor. }
 {$A+,B+,E+,F+,I+,L+,N-,O+,R-,S-,V-}
 unit sysop1;
 
@@ -13,16 +14,18 @@ uses
   file1,records,
   menus2;
 
-var menuchanged:boolean;
-    x:integer;
+var menuchanged:boolean;  { Unsaved edits }
+    x:integer;  { Selected entry }
 
+{ Edit external transfer protocols. }
 procedure exproedit;
 var wrd:word;
-    i1,i2,ii,xloaded:integer;
+    i1,i2,ii,xloaded:integer;  { Loaded entry number }
     c:char;
-    abort,next:boolean;
+    abort,next:boolean;  { Cancellation requested, Skip to the next entry }
     st:astr;
 
+   { Delete a protocol entry. }
    procedure xed(i:integer);
    var x:integer;
    begin
@@ -38,8 +41,9 @@ var wrd:word;
       end;
    end;
 
+   { Find an unused index number. }
    function newindexno:longint;
-   var xpr:protrec;
+   var xpr:protrec;  { Transfer protocol settings }
        i,j:integer;
    begin
       reset(xf);
@@ -52,6 +56,7 @@ var wrd:word;
       newindexno:=j;
    end;
 
+  { Insert a protocol entry. }
   procedure xei(i:integer);
   var x:integer;
   begin
@@ -80,6 +85,7 @@ var wrd:word;
     end;
   end;
 
+  { Choose between upload and download. }
   function udq:integer;
   var c:char;
   begin
@@ -88,6 +94,7 @@ var wrd:word;
     if (c='U') then udq:=1 else udq:=2;
   end;
 
+  { Replace a matching substring. }
   function substone(src,old,new:astr):astr;
   var p:integer;
   begin
@@ -99,6 +106,7 @@ var wrd:word;
     substone:=src;
   end;
 
+  { Show protocol substitution codes. }
   function showpmci(s:astr):astr;
   begin
     s:=substone(s,'%B',#3#3+'%B'+#3#1);
@@ -111,23 +119,27 @@ var wrd:word;
     showpmci:=s;
   end;
 
+  { Modify a protocol entry. }
   procedure xem;
   var s:astr;
       i,j,i1,i2,ii:integer;
       c,c1:char;
       bb:byte;
-      changed,b:boolean;
+      changed,b:boolean;  { Unsaved edits }
 
+    { Suppress fields for built-in protocols. }
     function cfip(pt:integer; s:astr):astr;
     begin
       if (pt<1) or (pt>5) then cfip:=s else cfip:='';
     end;
 
+    { Quote a nonempty value or mark it absent. }
     function nnon(s:astr):astr;
     begin
       if (s<>'') then nnon:='"'+s+'"' else nnon:='*None*';
     end;
 
+    { Print a protocol entry. }
     procedure pprint(s:astr);
     var i:integer;
     begin
@@ -361,6 +373,7 @@ var wrd:word;
     end;
   end;
 
+  { Reposition a protocol entry. }
   procedure xep;
   var i,j,k:integer;
   begin
@@ -378,6 +391,7 @@ var wrd:word;
     end;
   end;
 
+  { Format a protocol selection key. }
   function nar(c:char):char;
   begin
     if c='@' then nar:=' ' else nar:=c;

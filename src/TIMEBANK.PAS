@@ -1,3 +1,4 @@
+{ Caller time deposits and withdrawals. }
 (* Time Bank *)
 {$A+,B+,F+,I+,L+,O+,R-,S-,V-}
 Unit timeBank;
@@ -13,6 +14,7 @@ procedure timeBankWithDraw(time : integer);              { withdraw time }
 Implementation
 
 (* Make sure they don't have too much time, OR negative time *)
+{ Check the available time balance. }
 procedure checkTimeBank;
 begin
    if thisUser.timebank > status^.maxTimeBank then thisUser.timeBank := status^.maxTimeBank;
@@ -20,8 +22,9 @@ begin
 end;
 
 (* Deposit time in the time bank *)
+{ Deposit unused session time. }
 procedure timeBankDeposit(time : integer);
-var num : integer;
+var num : integer;  { Entry number }
 begin
    checkTimeBank;
    if (time <> 0) then begin
@@ -43,8 +46,9 @@ begin
 end;
 
 (* Withdraw time from the time bank *)
+{ Withdraw banked time for this call. }
 procedure timeBankWithDraw(time : integer);
-var num : integer;
+var num : integer;  { Entry number }
 begin
    checkTimeBank;
    if (time <> 0) then begin

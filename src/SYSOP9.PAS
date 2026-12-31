@@ -1,3 +1,4 @@
+{ File area editor. }
 {$A+,B+,E+,F+,I+,L+,N-,O+,R-,S-,V-}
 unit sysop9;
 
@@ -13,8 +14,9 @@ uses
   file0, file2,records,
   sysop8;
 
-var zc:integer;
+var zc:integer;  { File area index during reordering }
 
+{ Delete an area definition. }
 procedure fbase_del(var zscanr1:zscanrec; x,y:integer);
 begin
   for zc:=x to maxulb-1 do
@@ -23,6 +25,7 @@ begin
   zscanr1.mzscan:=zscanr1.mzscan+[maxulb];
 end;
 
+{ Insert an area definition. }
 procedure fbase_ins(var zscanr1:zscanrec; x,y:integer);
 begin
   for zc:=numboards downto x+1 do
@@ -31,8 +34,9 @@ begin
   zscanr1.fzscan:=zscanr1.fzscan+[x];
 end;
 
+{ Move an area in the list. }
 procedure fbase_pos(var zscanr1:zscanrec; x,y:integer);
-var s_fzscan:boolean;
+var s_fzscan:boolean;  { Saved scan selection }
     i,j,k:integer;
 begin
   s_fzscan:=(x in zscanr1.fzscan);
@@ -66,16 +70,18 @@ begin
 *)
 end;
 
+{ Edit file areas. }
 procedure dlboardedit;
 const ltype:integer=1;
-var i1,ii,culb,i2:integer;
+var i1,ii,culb,i2:integer;  { Current file area }
     c:char;
     s0:astr;
-    f:file;
-    abort,next,done:boolean;
+    f:file;  { Working binary file }
+    abort,next,done:boolean;  { Cancellation requested, Skip to the next entry, Loop exit flag }
 
+  { Find an unused index number. }
   function newindexno:longint;
-  var ubrd:ulrec;
+  var ubrd:ulrec;  { File area settings }
       i,j:integer;
   begin
     reset(ulf);
@@ -88,6 +94,7 @@ var i1,ii,culb,i2:integer;
     newindexno:=j;
   end;
 
+  { Delete an area definition. }
   procedure dlbed(x:integer);
   var i,j:integer;
   begin
@@ -104,6 +111,7 @@ var i1,ii,culb,i2:integer;
     end;
   end;
 
+  { Insert an area definition. }
   procedure dlbei(x:integer);
   var s:string;
       i,j,k:integer;
@@ -139,8 +147,9 @@ var i1,ii,culb,i2:integer;
     end;
   end;
 
+  { Move an area in the list. }
   procedure dlbep(x,y:integer);
-  var tempuboard:ulrec;
+  var tempuboard:ulrec;  { File area settings }
       i,j,k:integer;
   begin
     k:=y; if (y>x) then dec(y);
@@ -160,11 +169,13 @@ var i1,ii,culb,i2:integer;
     dozscanfunc(fbase_pos,x,y);
   end;
 
+  { Check for a shared upload path. }
   function samulpath(dl,ul:astr):astr;
   begin
     if (dl<>ul) then samulpath:=ul else samulpath:='Same';
   end;
 
+  { Format the selected flag state. }
   function flagstate(fb:ulrec):astr;
   var s:astr;
   begin
@@ -179,6 +190,7 @@ var i1,ii,culb,i2:integer;
     flagstate:=s;
   end;
 
+  { Read file area details. }
   procedure getdirspec(var s:string);
   begin
     with memuboard do
@@ -188,15 +200,16 @@ var i1,ii,culb,i2:integer;
         s:=fexpand(status^.gfilepath+filename+'.DIR');
   end;
 
+  { Modify the selected area. }
   procedure dlbem;
-  var f:file;
-      dirinfo:searchrec;
-      xloaded,i,ii:integer;
+  var f:file;  { Working binary file }
+      dirinfo:searchrec;  { DOS directory search result }
+      xloaded,i,ii:integer;  { Loaded entry number }
       c:char;
       s,s1,s2:astr;
 {      d:dlnscan;}
       b:byte;
-      changed,nospace,ok:boolean;
+      changed,nospace,ok:boolean;  { Unsaved edits, Insufficient space, Operation succeeded }
   begin
     xloaded:=-1;
     sprompt('|07Begin editing at which? |08[|151|07-|15'+cstr(maxulb)+'|08]|U3 '); inu(ii);
@@ -405,6 +418,7 @@ var i1,ii,culb,i2:integer;
     end;
   end;
 
+  { Edit an individual area setting. }
   procedure dlbepi;
   var i,j:integer;
   begin
@@ -420,6 +434,7 @@ var i1,ii,culb,i2:integer;
     end;
   end;
 
+  { Label active entries. }
   function rnr(b:boolean):astr;
   begin
     if b then rnr:='Active' else rnr:='';

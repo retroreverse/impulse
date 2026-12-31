@@ -1,3 +1,4 @@
+{ Caller preferences and account settings. }
 (* Change User Settings *)
 {$A+,B+,E-,F+,I+,L+,N-,O+,R-,S-,V-}
 unit cuser;
@@ -12,13 +13,15 @@ function cstuff(which,how:byte; var user:userrec) : boolean;
 
 implementation
 
+{ Present the caller's configuration options. }
 function cstuff(which,how:byte; var user:userrec) : boolean;
-var done,done1:boolean;
-    tryc:integer;
+var done,done1:boolean;  { Loop exit flag }
+    tryc:integer;  { Attempt counter }
     s:astr;
     i:integer;
-    cnt : byte;
+    cnt : byte;  { Number of entries }
 
+   { Edit the automatic signature. }
    procedure doautosig;
    begin
       sprompt(strings^.enterautosig);
@@ -27,6 +30,7 @@ var done,done1:boolean;
       done1:=TRUE;
    end;
 
+   { Edit address. }
    procedure doaddress;
    begin
       sprompt(strings^.nuaddress);
@@ -42,6 +46,7 @@ var done,done1:boolean;
    begin}
 
 
+   { Edit ANSI display. }
    procedure doansi;
    begin
       if pynq(strings^.nuansi,true) then begin
@@ -54,6 +59,7 @@ var done,done1:boolean;
       done1:=TRUE;
    end;
 
+   { Edit the city and state. }
    procedure docitystate;
    begin
       s := '';
@@ -65,11 +71,12 @@ var done,done1:boolean;
       end;
    end;
 
+   { Edit name. }
    procedure doname;
    var i:integer;
        s1:astr;
-       sfo:boolean;
-       sr:smalrec;
+       sfo:boolean;  { Short record file was open }
+       sr:smalrec;  { Short account entry }
    begin
       s := '';
       while not(hangup) and (s='') do begin
@@ -106,6 +113,7 @@ var done,done1:boolean;
       if ((done) and (how=1) and (not status^.allowalias)) then user.realname:=caps(s);
    end;
 
+   { Change the caller's password. }
    procedure dopw;
    var s1:astr;
        d2 : boolean;
@@ -167,6 +175,7 @@ var done,done1:boolean;
       end;
    end;
 
+   { Edit the real name. }
    procedure dorealname;
    begin
       if ((how=1) and (not status^.allowalias)) then begin
@@ -183,6 +192,7 @@ var done,done1:boolean;
       end;
    end;
 
+   { Edit screen settings. }
    procedure doscreen;
    var bb:byte;
    begin
@@ -199,6 +209,7 @@ var done,done1:boolean;
       done1:=TRUE;
    end;
 
+   { Edit sex. }
    procedure dosex;
    var c:char;
    begin
@@ -213,11 +224,12 @@ var done,done1:boolean;
       end;
    end;
 
+   { Set the mail forwarding destination. }
    procedure forwardmail;
-   var u:userrec;
+   var u:userrec;  { Caller account }
        s:astr;
        i:integer;
-       b,ufo:boolean;
+       b,ufo:boolean;  { User file was open }
    begin
       nl;
       print('If you forward your mail, all mail');
@@ -253,6 +265,7 @@ var done,done1:boolean;
       end;
    end;
 
+   { Configure the caller's mailbox. }
    procedure mailbox;
    begin
       if (nomail in user.ac) then begin
@@ -277,9 +290,10 @@ var done,done1:boolean;
       done1:=TRUE;
    end;
 
+   { Edit phone. }
    procedure dophone;
    var S : String[12];
-       stop : Boolean;
+       stop : Boolean;  { Stop requested }
        P : byte;
        C : Char;
    begin
@@ -322,9 +336,10 @@ var done,done1:boolean;
       done1 := true;
    end;
 
+   { Edit the birth date. }
    procedure dobday;
    var s,ts:astr;
-       done:boolean;
+       done:boolean;  { Loop exit flag }
        c:char;
    begin
       ts:='';
@@ -358,6 +373,7 @@ var done,done1:boolean;
    end;
 
 
+   { Toggle ANSI display. }
    procedure tog_ansi;
    var c:char;
    begin
@@ -372,6 +388,7 @@ var done,done1:boolean;
       done1:=TRUE;
    end;
 
+   { Toggle color. }
    procedure tog_color;
    begin
       if (color in user.ac) then begin
@@ -385,6 +402,7 @@ var done,done1:boolean;
       done1:=TRUE;
    end;
 
+   { Toggle output pauses. }
    procedure tog_pause;
    begin
       if (pause in user.ac) then begin
@@ -398,6 +416,7 @@ var done,done1:boolean;
       done1:=TRUE;
    end;
 
+   { Toggle the input mode. }
    procedure tog_input;
    begin
       if (onekey in user.ac) then begin
@@ -424,6 +443,7 @@ var done,done1:boolean;
       done1:=TRUE;
    end;}
 
+   { Edit the account note. }
    procedure dounote;
    begin
       s:='';
@@ -434,6 +454,7 @@ var done,done1:boolean;
       done1:=true;
    end;
 
+   { Toggle expert mode. }
    procedure tog_expert;
    begin
       if (novice in user.ac) then begin
@@ -449,9 +470,11 @@ var done,done1:boolean;
       done1:=TRUE;
    end;
 
+   { Process the conference file. }
    procedure conffile;
    var c : char;
        y : byte;
+      { Store the selection marker. }
       procedure writecheck(x:integer);
       var i : byte;
       begin
@@ -467,6 +490,7 @@ var done,done1:boolean;
          end;
       end;
 
+      { Remove the selection marker. }
       procedure removecheck(x:integer);
       var i : byte;
       begin
@@ -628,12 +652,14 @@ var done,done1:boolean;
       done1:=true;
    end;
 
+   { Edit the caller's color selections. }
    procedure chcolors;
    var c,c1:integer;
-      ch:char;
-      mcol,ocol:byte;
-      ctyp,done:boolean;
+      ch:char;  { Input character }
+      mcol,ocol:byte;  { Menu and original colors }
+      ctyp,done:boolean;  { Choice type, Loop exit flag }
 
+      { Select an attribute. }
       function colo(n:integer):astr;
       begin
          case n of
@@ -648,6 +674,7 @@ var done,done1:boolean;
          end;
       end;
 
+      { Draw a sample of the selected colors. }
       function dt(n:integer):astr;
       begin
          s:=colo(n and 7)+' on '+colo((n shr 4) and 7);
@@ -656,6 +683,7 @@ var done,done1:boolean;
          dt:=s;
       end;
 
+      { Format a color setting. }
       function stf(n:integer):astr;
       begin
          case n of
@@ -673,6 +701,7 @@ var done,done1:boolean;
          stf:=cstr(n)+'. '+mln(s,20);
       end;
 
+      { List configurable color entries. }
       procedure liststf;
       var c:integer;
       begin
@@ -749,6 +778,7 @@ var done,done1:boolean;
       done1:=TRUE;
    end;
 
+   { Check whether to pause output. }
    procedure checkwantpause;
    begin
       if pynq(strings^.nupause,true) then  user.ac:=user.ac+[pause]
@@ -756,6 +786,7 @@ var done,done1:boolean;
       done1:=TRUE;
    end;
 
+   { Handle the wrapping option. }
    procedure ww(www:integer);
    begin
       case www of

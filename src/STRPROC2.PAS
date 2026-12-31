@@ -1,3 +1,4 @@
+{ String table lookup. }
 {$A+,B+,F+,I+,L+,O+,R-,S-,V-}
 { Uncommonly used string procedures }
 unit strProc2;
@@ -5,6 +6,7 @@ interface
 uses common;
 function strlookUpString(count : byte) : string;
 implementation
+{ Retrieve a string table entry. }
 function strlookUpString(count : byte) : string;
 begin
    with strings^ do begin

@@ -1,3 +1,4 @@
+{ LZH archive directory display. }
 { View the internals of a LZH Compressed File }
 {$A+,B+,F+,I-,L+,O+,R-,S+,V-}
 Unit LZHview;
@@ -11,35 +12,37 @@ Procedure LZHV(SS:String);
 
 Implementation
 
+{ List LZH archive members. }
 Procedure LZHV(SS:String);
 Type LZHHead = Record
-                 HSize      : Byte;
-                 Fill1      : Byte;
-                 Method     : Array[1..5] of Char;
-                 CompSize   : LongInt;
-                 UCompSize  : LongInt;
-                 Dos_DT     : LongInt;
-                 Fill2      : Word;
-                 FileNameLen: Byte;
-                 FileName   : Array[1..12] of Char;
+                 HSize      : Byte;  { Header size in bytes }
+                 Fill1      : Byte;  { Reserved space }
+                 Method     : Array[1..5] of Char;  { Compression method }
+                 CompSize   : LongInt;  { Compressed byte count }
+                 UCompSize  : LongInt;  { Uncompressed byte count }
+                 Dos_DT     : LongInt;  { Packed DOS timestamp }
+                 Fill2      : Word;  { Reserved space }
+                 FileNameLen: Byte;  { Length of stored name }
+                 FileName   : Array[1..12] of Char;  { File name }
                end;
 
-Var LZH1       : LZHHead;
-    DT         : DateTime;
-    FSize,L,C  : LongInt;
-    F          : File;
-    BUFF       : Array[1..maxBufSize] of Byte;
+Var LZH1       : LZHHead;  { LZH member data }
+    DT         : DateTime;  { Date and time stamp }
+    FSize,L,C  : LongInt;  { File size in bytes }
+    F          : File;  { Working binary file }
+    BUFF       : Array[1..maxBufSize] of Byte;  { I/O buffer }
     DATE       : String[8];                { formatted date as YY/MM/DD }
     TIME       : String[6];                {     "     time as HH:MM }
-    RES        : Word;
-    DIR        : DirStr;
-    FNAME      : NameStr;
-    EXT        : ExtStr;
+    RES        : Word;  { Reserved space }
+    DIR        : DirStr;  { Directory path }
+    FNAME      : NameStr;  { File name }
+    EXT        : ExtStr;  { File extension }
     LZHString,
-    SName      : String;
-    QUIT       : Boolean;
-    SW         : Pointer;
+    SName      : String;  { Search name }
+    QUIT       : Boolean;  { Loop exit flag }
+    SW         : Pointer;  { Pointer to sw }
 
+   { Convert an ordinal to text. }
    Function ord_to_str(i:LongInt;j:Byte):String;
    Var c:String;
    begin
@@ -48,8 +51,9 @@ Var LZH1       : LZHHead;
       ord_to_str:=c;
    end;
 
+   { Format a file date and time. }
    Procedure FDT(LI:LongInt); { Format Date/Time (time With AM PM) fields }
-   Var t_ext : String;
+   Var t_ext : String;  { T ext text }
    begin
       UnPackTime (LI,DT);
       DATE := ord_to_str(DT.Month,2)+'/'+ord_to_str(DT.Day,2)+'/'+ord_to_str(DT.Year mod 100,2);
@@ -65,6 +69,7 @@ Var LZH1       : LZHHead;
       TIME:=TIME+t_ext;
    end;  { FDT }
 
+   { Read the next LZH member header. }
    Procedure GET_LZH_ENTRY;
    begin
       FillChar(LZH1,SizeOf(LZHHead),#0);
@@ -82,9 +87,10 @@ Var LZH1       : LZHHead;
          else QUIT := True
    end;  { GET_LZH_ENTRY }
 
+   { List LZH archive members. }
    Procedure DO_LZH (FN : String);
-   Var fnstr, LZHMeth : String;
-       fls,totu,totc : LongInt;
+   Var fnstr, LZHMeth : String;  { Fnstr text, Lzhmeth text }
+       fls,totu,totc : LongInt;  { Cumulative totals }
    begin
       totu:=0;
       totc:=0;

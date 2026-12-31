@@ -1,3 +1,4 @@
+{ File directory checks. }
 {$A+,O+,I-,R-,S-,L-,V-}
 Unit File3;
 
@@ -13,21 +14,24 @@ Implementation
 Uses
    Crt,       Dos,     File0,    File1;
 
+{ Check file areas for a duplicate upload. }
 function Searchfordups(completefn:astr):boolean;
-var fn:astr;
-    bn:integer;
-    fbrd:integer;
-    abort,next:boolean;
+var fn:astr;  { File name }
+    bn:integer;  { Board number }
+    fbrd:integer;  { File area number }
+    abort,next:boolean;  { Cancellation requested, Skip to the next entry }
 
+   { Check whether this caller may see the file. }
    function cansee(f:ulfrec):boolean;
    begin
       canSee:=((not (notval in f.filestat)) or (aacs(status^.seeunval)));
    end;
 
+   { Search the selected file area. }
    procedure search2(b:integer; fn:astr; filestats:boolean; var abort,next:boolean);
-   var f:ulfrec;
-       oldboard,pl,rn:integer;
-       done: boolean;
+   var f:ulfrec;  { File directory entry }
+       oldboard,pl,rn:integer;  { Previous selection to restore, File record position or block count, Record number }
+       done: boolean;  { Loop exit flag }
 
    begin
       oldboard:=fileboard;

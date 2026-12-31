@@ -1,3 +1,4 @@
+{ Public message reading and new mail scans. }
 {$A+,B+,F+,I+,L+,O+,R-,S-,V-}
 unit mail5;
 
@@ -20,17 +21,19 @@ implementation
 
 uses menus, menus2;
 
+{ Post a message to the current area. }
 procedure post(replyto:longint; ttoi:fromtoinfo;hed:mheaderrec);
-var pinfo:pinforec;
-    mheader:mheaderrec;
-    mixr,mixr2:msgindexrec;
-    saveit:string;
+var pinfo:pinforec;  { Reader position data }
+    mheader:mheaderrec;  { Message header }
+    mixr,mixr2:msgindexrec;  { Message index entry }
+    saveit:string;  { Saved it }
     i:integer;
-    numread:word;
-    savilevel:byte;
-    ok:boolean;
+    numread:word;  { Bytes or records read }
+    savilevel:byte;  { Saved ilevel }
+    ok:boolean;  { Operation succeeded }
     test:boolean;
 
+   { Report why the request cannot proceed. }
    procedure nope(s:string);
    begin
       if (ok) then begin
@@ -92,10 +95,12 @@ begin
    end;
 end;
 
+{ Check whether the message is new to the caller. }
 function isnew1(msgdatepp:packdatetimepp):boolean;
-var msgdate:packdatetime;
+var msgdate:packdatetime;  { Message timestamp }
     l1,l2:longint;
 
+   { Shift a date component into its packed position. }
    function zzzb(xx,yy:longint):longint;
    begin
       xx:=xx shl yy;
@@ -127,16 +132,18 @@ begin
    end;
 end;
 
+{ Check whether the message is new to the caller. }
 function isnew(cn:integer):boolean;
-var mixr:msgindexrec;
+var mixr:msgindexrec;  { Message index entry }
 begin
    ensureloaded(cn);
    mixr:=mintab[getmixnum(cn)];
    isnew:=isnew1(@mixr.msgdate);
 end;
 
+{ Advance the message read pointer. }
 procedure updateptr(x:word; var zup:boolean);
-var mixr:msgindexrec;
+var mixr:msgindexrec;  { Message index entry }
     i:integer;
 begin
    if (isnew(x)) then begin
@@ -147,11 +154,12 @@ begin
    end;
 end;
 
+{ Post a public reply. }
 procedure pubreply(cn:word);
-var t:text;
-    mheader:mheaderrec;
+var t:text;  { Working text stream }
+    mheader:mheaderrec;  { Message header }
     s:string;
-    brdsig,dfdt1,dfdt2,newmsgptr,totload:longint;
+    brdsig,dfdt1,dfdt2,newmsgptr,totload:longint;  { Board identifier, Dfdt1 value, Dfdt2 value, Newmsgptr value, Total entries loaded }
 
 begin
    if (gotlastmheader) then begin
@@ -190,19 +198,21 @@ type
     (stnewscan,     { NewScan mode }
      stscan);       { normal Scan mode }
 
+{ Scan the active message area. }
 procedure doscan(var quit:boolean; cn:word; st:sttype; ms:mstype);
-var t:text;
-    u:userrec;
-    mheader:mheaderrec;
-    mixr:msgindexrec;
-    lastdate:packdatetime;
+var t:text;  { Working text stream }
+    u:userrec;  { Caller account }
+    mheader:mheaderrec;  { Message header }
+    mixr:msgindexrec;  { Message index entry }
+    lastdate:packdatetime;  { Previous date }
     inp,s:string;
-    brdsig,getm,totload:longint;
+    brdsig,getm,totload:longint;  { Board identifier, Requested message number, Total entries loaded }
     tmp : byte;
     i,j,k:integer;
-    cmd:char;
-    abort,askpost,b,donescan,hadunval,next,ufo,wasout,zup:boolean;
+    cmd:char;  { Command key }
+    abort,askpost,b,donescan,hadunval,next,ufo,wasout,zup:boolean;  { Loop control, cancellation and selection state }
 
+   { Check the message number bounds. }
    procedure cbounds;
    begin
       wasout:=((cn<0) or (cn>himsg));
@@ -211,6 +221,7 @@ var t:text;
       else if (cn<0) then cn:=0;
    end;
 
+   { Fit a value to two digits. }
    function tch(c:char; i:integer):string;
    var s:string;
    begin
@@ -219,11 +230,12 @@ var t:text;
       tch:=s;
    end;
 
+   { Read a scan command from the allowed choices. }
    procedure scaninput(var s:string; allowed:string);
-   var os:string;
+   var os:string;  { Original string }
       i:integer;
       c:char;
-      gotcmd:boolean;
+      gotcmd:boolean;  { Command selected }
    begin
       gotcmd:=FALSE;
       s:='';
@@ -542,12 +554,13 @@ begin
   readin;
 end;
 
+{ Scan message areas for new posts. }
 procedure scanmessages;
-var cn:word;
+var cn:word;  { Argument to doscan }
     s:string;
     i:integer;
     c:char;
-    quit:boolean;
+    quit:boolean;  { Loop exit flag }
 begin
    initbrd(board);  { loads memboard }
    nl;
@@ -567,10 +580,11 @@ begin
    closebrd;
 end;
 
+{ Scan message areas for new posts. }
 procedure qscan(b:integer; var quit:boolean);
-var cn:word;
-    oldboard,savlil,i:integer;
-    abort,next:boolean;
+var cn:word;  { Argument to isnew }
+    oldboard,savlil,i:integer;  { Previous selection to restore, Saved lil }
+    abort,next:boolean;  { Cancellation requested, Skip to the next entry }
 begin
    oldboard:=board;
    if (not quit) then begin
@@ -597,9 +611,10 @@ begin
    board:=oldboard;
 end;
 
+{ Scan message areas for new posts. }
 procedure gnscan;
-var bb,oldboard:integer;
-    quit:boolean;
+var bb,oldboard:integer;  { Previous selection to restore }
+    quit:boolean;  { Loop exit flag }
 begin
    sysoplog('NewScan of message bases');
    oldboard:=board;
@@ -615,8 +630,9 @@ begin
    initbrd(board);
 end;
 
+{ Scan message areas for new posts. }
 procedure nscan(mstr:string);
-var next:boolean;
+var next:boolean;  { Skip to the next entry }
 begin
    next:=FALSE;
    if (mstr='C') then qscan(board,next)

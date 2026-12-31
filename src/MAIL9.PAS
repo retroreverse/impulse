@@ -1,3 +1,4 @@
+{ Message area selection and statistics. }
 {$A+,B+,F+,I+,L+,O+,R-,S-,V-}
 unit mail9;
 
@@ -16,6 +17,7 @@ procedure mbasestats;
 
 implementation
 
+{ List accessible message areas. }
 procedure mbaselist;
 var b,b2 : integer;
 begin
@@ -41,10 +43,11 @@ begin
   printf('msgbase.bot');
 end;
 
+{ Switch the active message area. }
 procedure mbasechange(var done:boolean; mstr:astr);
 var s:astr;
-    i, oldBoard:integer;
-    show:boolean;
+    i, oldBoard:integer;  { Previous selection to restore }
+    show:boolean;  { Display requested }
 begin
    oldBoard := board;
    calconf(1);
@@ -112,8 +115,9 @@ begin
    if oldBoard <> board then sprint(strings^.mBaseJoined);
 end;
 
+{ Display the current auto-message. }
 procedure readAutoMsg;
-var filv:text;
+var filv:text;  { Stream for status }
     s:astr;
     i,j:integer;
 begin
@@ -143,14 +147,15 @@ begin
   end;
 end;
 
+{ Replace the public auto-message. }
 procedure writeAutoMsg;
-var filvar:text;
+var filvar:text;  { Stream for status }
     i,j:integer;
-    am:array[1..30] of astr;
+    am:array[1..30] of astr;  { Field being edited }
     n:astr;
     c:char;
-    option:char;
-    abort,next:boolean;
+    option:char;  { Option character }
+    abort,next:boolean;  { Cancellation requested, Skip to the next entry }
 begin
    if (ramsg in thisuser.ac) then print('You are restricted from writing automessages.')
    else begin
@@ -189,8 +194,9 @@ begin
    end;
 end;
 
+{ Respond to the auto-message. }
 procedure replyAutoMsg;
-var autof:text;
+var autof:text;  { Stream for status }
 begin
    nl;
    nofile:=FALSE;
@@ -208,6 +214,7 @@ begin
    end;
 end;
 
+{ Show message area statistics. }
 procedure mbasestats;
 begin
    with memBoard do begin

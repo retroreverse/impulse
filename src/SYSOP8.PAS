@@ -1,3 +1,4 @@
+{ Message area editor. }
 {$A+,B+,F+,I+,L+,O+,R-,S-,V-}
 unit sysop8;
 
@@ -15,12 +16,14 @@ procedure boardedit;
 
 implementation
 
+{ Present message area options. }
 procedure mmm(var zscanr1:zscanrec; x,y:integer);
 var i:integer;
 begin
   for i:=1 to 6 do zscanr1.mhiread[y][i]:=zscanr1.mhiread[x][i];
 end;
 
+{ Delete an area definition. }
 procedure mbase_del(var zscanr1:zscanrec; x,y:integer);
 var i,j:integer;
 begin
@@ -33,6 +36,7 @@ begin
   zscanr1.mzscan:=zscanr1.mzscan+[numboards];
 end;
 
+{ Insert an area definition. }
 procedure mbase_ins(var zscanr1:zscanrec; x,y:integer);
 var i,j:integer;
 begin
@@ -45,9 +49,10 @@ begin
   zscanr1.mzscan:=zscanr1.mzscan+[x];
 end;
 
+{ Move an area in the list. }
 procedure mbase_pos(var zscanr1:zscanrec; x,y:integer);
-var s_mhiread:array[1..6] of byte;
-    s_mzscan:boolean;
+var s_mhiread:array[1..6] of byte;  { S mhiread table }
+    s_mzscan:boolean;  { Saved scan selection }
     i,j,k:integer;
 begin
   for i:=1 to 6 do s_mhiread[i]:=zscanr1.mhiread[x][i];
@@ -64,9 +69,10 @@ begin
   for i:=1 to 6 do zscanr1.mhiread[y][i]:=s_mhiread[i];
 end;
 
+{ Change new-message scan settings. }
 procedure dozscanfunc(zscanfunc:zscanfuncr; x,y:integer);
-var zscanf:file;
-    zscanr1:zscanrec;
+var zscanf:file;  { Stream for status }
+    zscanr1:zscanrec;  { Result of zscanr }
     i,lz:integer;
 begin
   assign(zscanf,status^.gfilepath+'zscan.dat');
@@ -94,16 +100,18 @@ begin
   close(zscanf);
 end;
 
+{ Edit message areas. }
 procedure boardedit;
 const ltype:integer=1;
-var f1:file;
+var f1:file;  { Working binary file }
     s:string;
     i1,i2,ii:integer;
     c:char;
-    abort,next:boolean;
+    abort,next:boolean;  { Cancellation requested, Skip to the next entry }
 
+  { Find an unused index number. }
   function newindexno:longint;
-  var brd:boardrec;
+  var brd:boardrec;  { Message area settings }
       i,j:integer;
   begin
     reset(bf);
@@ -116,6 +124,7 @@ var f1:file;
     newindexno:=j;
   end;
 
+  { Delete an area definition. }
   procedure bed(x:integer);
   var i,j:integer;
   begin
@@ -132,6 +141,7 @@ var f1:file;
     end;
   end;
 
+  { Insert an area definition. }
   procedure bei(x:integer);
   var i,j:integer;
   begin
@@ -181,8 +191,9 @@ var f1:file;
     end;
   end;
 
+  { Move an area in the list. }
   procedure bep(x,y:integer);
-  var tempboard:boardrec;
+  var tempboard:boardrec;  { Message area settings }
       i,j,k:integer;
   begin
 (*
@@ -222,6 +233,7 @@ var f1:file;
     dozscanfunc(mbase_pos,x,y);
   end;
 
+  { Format the selected flag state. }
   function flagstate(mb:boardrec):string;
   var s:string;
   begin
@@ -234,6 +246,7 @@ var f1:file;
     flagstate:=s;
   end;
 
+  { Edit FidoNet flags. }
   function fidoflags(mb:boardrec):string;
   var s:string[8];
   begin
@@ -259,12 +272,14 @@ var f1:file;
     if ((s<>'') and (s[1] in ['0'..'9'])) then i:=ord(s[1])-48;
   end;*)
 
+  { Read a network address. }
   function getaddr(zone,net,node,point:integer):string;
   begin
     if (zone=0) then getaddr:='Default' else
       getaddr:=cstr(zone)+':'+cstr(net)+'/'+cstr(node)+'.'+cstr(point);
   end;
 
+  { Read message area details. }
   procedure getbrdspec(var s:string);
   begin
     with memboard do
@@ -274,15 +289,16 @@ var f1:file;
       s:=fexpand(status^.msgpath+filename+'.BRD');
   end;
 
+  { Modify the selected area. }
   procedure bem;
-  var f:file;
-      dirinfo:searchrec;
-      anontemp:anontyp;
+  var f:file;  { Working binary file }
+      dirinfo:searchrec;  { DOS directory search result }
+      anontemp:anontyp;  { Anonymous posting choice }
       s,s1,s2,s3:string;
-      i,i1,i2,ii,xloaded:integer;
+      i,i1,i2,ii,xloaded:integer;  { Loaded entry number }
       c,c1:char;
       b:byte;
-      changed,err:boolean;
+      changed,err:boolean;  { Unsaved edits, I/O or processing error }
   begin
     sprompt('|07Begin editing at which? |08[|151|07-|15'+cstr(numboards)+'|08]|U3 '); inu(ii);
     c:=' '; xloaded:=-1;
@@ -599,6 +615,7 @@ var f1:file;
     end;
   end;
 
+  { Edit an individual area setting. }
   procedure bepi;
   var i,j:integer;
   begin
@@ -614,6 +631,7 @@ var f1:file;
     end;
   end;
 
+  { Select anonymous posting policy. }
   function anont(a:anontyp):string;
   begin
     case a of

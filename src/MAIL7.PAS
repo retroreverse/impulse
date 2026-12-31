@@ -1,3 +1,4 @@
+{ Offline mail and message area handling. }
 {$A+,B+,F+,I+,L+,O+,R-,S-,V-}
 unit mail7;
 
@@ -15,8 +16,9 @@ implementation
 type
      bsingle = array [0..3] of byte;
 Var
-   mbpointer:array[1..150] of byte;
+   mbpointer:array[1..150] of byte;  { Message scan positions }
 
+{ Translate the internal message area number. }
 procedure real_to_msb (preal : real; var b : bsingle);
 var
      r : array [0 .. 5] of byte absolute preal;
@@ -25,9 +27,10 @@ begin
      move (r [3], b [0], 3);
 end; { procedure real_to_msb }
 
+{ Translate the packet area to an internal number. }
 function msb_to_real (b : bsingle) : real;
 var
-     preal : real;
+     preal : real;  { Numeric conversion result }
      r : array [0..5] of byte absolute preal;
 begin
      r [0] := b [3];
@@ -37,9 +40,10 @@ begin
      msb_to_real := preal;
 end; { procedure msb_to_real }
 
+{ Read a packet field. }
 procedure dosread(var f:file; var s:astr; c:integer);
 var i:integer;
-    toread:array[1..256] of byte;
+    toread:array[1..256] of byte;  { Block transfer data }
 begin
   blockread(f,toread,c);
   s[0]:=chr(c);
@@ -48,6 +52,7 @@ begin
   end;
 end;
 
+{ Write a packet field. }
 procedure doswrite(var f:file; s:astr);  { This is used to write a string without  }
 var towrite:array [1..256] of byte;      { It's length character so it will appear }
     i:integer;                           { Normal in a text file, but to use an    }
@@ -58,11 +63,13 @@ begin                                    { untyped file, (not a "text")         
   blockwrite(f,towrite,length(s));
 end;
 
+{ Write a packet line ending. }
 procedure doswritecr(var f:file; s:astr);
 begin
   doswrite(f,s+#13+#10);
 end;
 
+{ Write a numeric packet field. }
 procedure doswritenum(var f:file; s:astr; num:integer; pad:char);
 begin
   while(length(s)<num) do s:=s+pad;
@@ -70,6 +77,7 @@ begin
   doswrite(f,s);
 end;
 
+{ Write a binary numeric field. }
 procedure doswritenumb(var f:file; s:astr; num:integer; pad:char);
 begin
   while(length(s)<num) do s:=pad+s;
@@ -77,14 +85,16 @@ begin
   doswrite(f,s);
 end;
 
+{ Strip padding spaces. }
 procedure purge_space(var s:astr);
 begin
   while(s[length(s)]=' ') do s:=copy(s,1,length(s)-1);
 end;
 
+{ Form an abbreviation. }
 function acronym(s:astr):astr;
 var r:astr;
-    words:array [1..10] of astr;
+    words:array [1..10] of astr;  { Parsed command words }
     i,i1:integer;
 begin
   i:=1;
@@ -124,21 +134,22 @@ begin
   acronym:=r;
 end;
 
+{ Build an offline mail packet. }
 procedure sendqwk;
-var stripansi:boolean;
+var stripansi:boolean;  { Stripansi flag }
     s,s1:astr;
-    f,f1,f2:file;
+    f,f1,f2:file;  { Stream for status }
     i,i1,i2,messsofar,basesofar,oc,ptrsofar,msgsofar,bytesoutsofar,bytesinsofar,totbytes,confsofar:integer;
-    recordnum:real;
-    confptrs,realptrs:array [0..256] of integer;
-    mhead:mheaderrec;
-    mix:msgindexrec;
-    md:ldatetimerec;
-    u:userrec;
-    mdp:packdatetime;
+    recordnum:real;  { Argument to real_to_msb }
+    confptrs,realptrs:array [0..256] of integer;  { Confptrs table, Argument to changeboard }
+    mhead:mheaderrec;  { Message header }
+    mix:msgindexrec;  { Message index entry }
+    md:ldatetimerec;  { Calendar and clock fields }
+    u:userrec;  { Caller account }
+    mdp:packdatetime;  { Argument to pdt2dt }
     mco,a,b:boolean;
-    conv:bsingle;
-    loc1,loc2:longint;
+    conv:bsingle;  { Argument to real_to_msb }
+    loc1,loc2:longint;  { File position, Secondary offset }
 begin
   messsofar:=0;  basesofar:=0;
 {  oc:=memboard.conf; } ptrsofar:=0;
@@ -360,16 +371,17 @@ begin
 end;
 
 
+{ Import offline replies. }
 procedure recieverep;
-var a,b,c,ufo:boolean;
-    confsofar,ptrsofar,oc,i,j,k:integer;
-    confptrs,realptrs:array [0..256] of integer;
-    f:file;
+var a,b,c,ufo:boolean;  { User file was open }
+    confsofar,ptrsofar,oc,i,j,k:integer;  { Confsofar value, Ptrsofar value }
+    confptrs,realptrs:array [0..256] of integer;  { Confptrs table, Argument to loadboard }
+    f:file;  { Stream for status }
     s,s1:string;
-    rcode,sl,blocks,conf:integer;
-    mhead:mheaderrec;
-    mixr:msgindexrec;
-    t:text;
+    rcode,sl,blocks,conf:integer;  { Process exit status, Result of thisuser.sl, Size in blocks, Conference number }
+    mhead:mheaderrec;  { Message header }
+    mixr:msgindexrec;  { Message index entry }
+    t:text;  { Output text stream }
 
 begin
   writehdr('REP Receive');

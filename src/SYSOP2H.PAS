@@ -1,3 +1,4 @@
+{ System options and prompts. }
 { Misc Code }
 {$A+,B+,D-,E+,F+,I+,L+,N-,O+,R-,S-,V-}
 unit sysop2h;
@@ -12,19 +13,21 @@ procedure pomisc;
 
 implementation
 
+{ Edit a configuration string. }
 procedure instring(p:astr; var v:astr; len:integer);
-var changed:boolean;
+var changed:boolean;  { Unsaved edits }
 begin
    prompt('Enter new "'+p+'" string:');
    if (incom) then inputwnwc(v,len,changed)
    else v:=NInput(WhereX,WhereY,v,len);
 end;
 
+{ Edit the prompt text. }
 procedure promptedit;
 var r,c:char;
     c1:integer;
-    bb,done,changed:boolean;
-    f : file;
+    bb,done,changed:boolean;  { Loop exit flag, Unsaved edits }
+    f : file;  { Stream for status }
 begin
    done:=FALSE;
    bb:=false;
@@ -78,10 +81,11 @@ begin
    close(f);
 end;
 
+{ Edit miscellaneous options. }
 procedure pomisc;
 var c:char;
     c1:integer;
-    done,changed:boolean;
+    done,changed:boolean;  { Loop exit flag, Unsaved edits }
 begin
    done:=FALSE;
    repeat

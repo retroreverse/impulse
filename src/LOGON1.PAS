@@ -1,3 +1,4 @@
+{ Caller identification and logon. }
 { Logon Procedure }
 {$A+,B+,F+,I+,L+,O+,R-,S+,V-}
 unit logon1;
@@ -14,10 +15,11 @@ function getuser:boolean;
 
 implementation
 
-var checkedacs:boolean;
+var checkedacs:boolean;  { Checkedacs flag }
 
+{ Collect logon credentials. }
 procedure getPWS(var ok:boolean; var tries:integer);
-var phone,pw,s:astr;
+var phone,pw,s:astr;  { Contact number, Access password }
 begin
    ok := true;
    echo := false;
@@ -115,10 +117,11 @@ end;
    end;
 end;}
 
+{ Handle the pre-login menu. }
 procedure doshuttle;
-var s,cmd,phone,pw,newmenucmd:astr;
-    tries,i:integer;
-    gotname,loggedon,noneedname,ok,cmdnothid,cmdexists:boolean;
+var s,cmd,phone,pw,newmenucmd:astr;  { Command text, Contact number, Access password, Pending menu command }
+    tries,i:integer;  { Attempt count }
+    gotname,loggedon,noneedname,ok,cmdnothid,cmdexists:boolean;  { Caller supplied a name, Caller signed in, Skip name prompt, Operation succeeded, Command visible to caller, Matching command present }
 begin
   {*}
    cls;
@@ -267,15 +270,17 @@ begin
   end; {while}
 end;
 
+{ Load the access settings for logon. }
 procedure getacsuser(eventnum:integer; acsreq:astr);
-var user:userrec;
-    sr:smalrec;
+var user:userrec;  { Caller account }
+    sr:smalrec;  { Short account entry }
     r:real;
-    s,pw:astr;
-    cp,un,i:integer;
+    s,pw:astr;  { Access password }
+    cp,un,i:integer;  { Account number }
     c:char;
-    sfo:boolean;
+    sfo:boolean;  { Short record file was open }
 
+   { Erase the preceding character. }
    procedure dobackspace;
    begin
       dec(cp);
@@ -375,11 +380,12 @@ begin
    end;
 end;
 
+{ Identify the connecting caller. }
 function getuser:boolean;
-var pw,s,phone,newusername,acsreq:astr;
-    lng:longint;
-    tries,i,ttimes,z,zz,eventnum:integer;
-    done,nu,ok,toomuch,wantnewuser,acsuser:boolean;
+var pw,s,phone,newusername,acsreq:astr;  { Access password, Contact number, Name for the new account, Required access expression }
+    lng:longint;  { Data length }
+    tries,i,ttimes,z,zz,eventnum:integer;  { Attempt count, Selected event }
+    done,nu,ok,toomuch,wantnewuser,acsuser:boolean;  { Loop control, cancellation and selection state }
 begin
    if (status^.useScrollBack) then begin
       if (not okscrollback) then begin

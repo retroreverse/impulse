@@ -1,3 +1,4 @@
+{ Menu changes. }
 {$A+,B+,F+,I+,L+,O+,R-,S-,V-}
 unit menus3;
 
@@ -10,10 +11,11 @@ procedure dochangemenu(var done:boolean; var newmenucmd:astr;c2:char; mstr:astr)
 
 implementation
 
+{ Switch to the requested menu. }
 procedure dochangemenu(var done:boolean; var newmenucmd:astr;c2:char; mstr:astr);
 var s,
     s1 : astr;
-    oldmnu : string;
+    oldmnu : string;  { Saved curmenu }
 begin
     oldmnu := curmenu;
     case c2 of

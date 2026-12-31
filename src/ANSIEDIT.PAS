@@ -1,3 +1,4 @@
+{ Full-screen message editing and quotation. }
 {$R-,S-,I-,F+,V-,B-,N-,L+,O+ }
 unit ansiedit;    (* Ansi Full Screen Editor *)
 
@@ -12,13 +13,13 @@ const
 
 type
    message = record
-      text:array [1..maxlines] of String[79];
-      numlines:integer;
+      text:array [1..maxlines] of String[79];  { Text to display }
+      numlines:integer;  { Number of text lines }
       basename,
       msgtitle,
       from,
       touser,
-      dateleft : string;
+      dateleft : string;  { Date entered }
    end;
 
 function ansireedit (var m:message; gettitle:boolean):boolean;
@@ -27,13 +28,15 @@ implementation
 
 uses mail1;
 
+{ Edit message text in full-screen mode. }
 function ansireedit (var m:message; gettitle:boolean):boolean;
 var topline,curline,cx,cy,cols,scrnsize,lines,
-    rightmargin,savedx,savedy,topscrn:integer;
-    insertmode,msgdone,ansimode:boolean;
-    badnum:boolean;
-    hdrlen:integer;
+    rightmargin,savedx,savedy,topscrn:integer;  { Editor wrap column, Saved x, Saved y, Top visible row }
+    insertmode,msgdone,ansimode:boolean;  { Insert mode enabled, Message exhausted, Ansimode flag }
+    badnum:boolean;  { Invalid numeric selection }
+    hdrlen:integer;  { Header length in bytes }
 
+   { Format an editor string. }
    procedure sstr(s:string);
    var i:byte;
    begin
@@ -43,39 +46,46 @@ var topline,curline,cx,cy,cols,scrnsize,lines,
       end;
    end;
 
+   { Read the cursor column. }
    function curx:integer;
    begin
       curx:=wherex
    end;
 
+   { Read the cursor row. }
    function cury:integer;
    begin
       cury:=wherey-topscrn+1
    end;
 
+   { Position the cursor. }
    procedure moveto (x,y:integer);
    begin
       y:=y+topscrn-1;
       goxy(x,y);
    end;
 
+   { Clear the remainder of the line. }
    procedure cleareol;
    begin
       sstr(#27'[K')
    end;
 
+   { Save the cursor location. }
    procedure savecsr;
    begin
       sstr(#27'[s')
    end;
 
+   { Restore the saved cursor location. }
    procedure restorecsr;
    begin
       sstr(#27'[u')
    end;
 
+   { Move the cursor by an offset. }
    procedure cmove (k:char; n,dx,dy:integer);
-   var cnt:integer;
+   var cnt:integer;  { Number of entries }
    begin
       if n<1 then exit;
       sstr(#27'[');
@@ -83,26 +93,31 @@ var topline,curline,cx,cy,cols,scrnsize,lines,
       sstr(k)
    end;
 
+   { Move up a row. }
    procedure cup (n:integer);
    begin
       cmove ('A',n,0,-1)
    end;
 
+   { Move down a row. }
    procedure cdn (n:integer);
    begin
       cmove ('B',n,0,1)
    end;
 
+   { Move left a column. }
    procedure clf (n:integer);
    begin
       cmove ('D',n,-1,0)
    end;
 
+   { Move right a column. }
    procedure crg (n:integer);
    begin
       cmove ('C',n,1,0)
    end;
 
+   { Check whitespace at the edit point. }
    procedure checkspaces;
    var q:^astr;
    begin
@@ -110,6 +125,7 @@ var topline,curline,cx,cy,cols,scrnsize,lines,
       while q^[length(q^)]=' ' do q^[0]:=pred(q^[0]);
    end;
 
+   { Constrain the cursor column. }
    procedure checkcx;
    var n:integer;
    begin
@@ -117,19 +133,22 @@ var topline,curline,cx,cy,cols,scrnsize,lines,
       if cx>n then cx:=n
    end;
 
+   { Compute the visible cursor row. }
    procedure computecy;
    begin
       cy:=curline-topline+1
    end;
 
+   { Synchronize the physical cursor. }
    procedure updatecpos;
    begin
       computecy;
       moveto (cx,cy);
    end;
 
+   { Insert a line above the current one. }
    procedure insertabove;
-   var cnt:integer;
+   var cnt:integer;  { Number of entries }
    begin
       if m.numlines=maxlines then exit;
       for cnt:=m.numlines downto curline do m.text[cnt+1]:=m.text[cnt];
@@ -137,8 +156,9 @@ var topline,curline,cx,cy,cols,scrnsize,lines,
       m.numlines:=m.numlines+1
    end;
 
+   { Remove the selected line. }
    procedure deletethis;
-   var cnt:integer;
+   var cnt:integer;  { Number of entries }
    begin
       if m.numlines=1 then begin
          m.text[1]:='';
@@ -150,6 +170,7 @@ var topline,curline,cx,cy,cols,scrnsize,lines,
       checkcx;
    end;
 
+   { Prepare the editor screen. }
    procedure startscr;
    begin
       cls;
@@ -162,8 +183,9 @@ var topline,curline,cx,cy,cols,scrnsize,lines,
       updatecpos;
    end;
 
+   { Repaint the current display. }
    procedure fullrefresh;
-   var cnt,n:integer;
+   var cnt,n:integer;  { Number of entries }
    begin
       cls;
       if topline<1 then topline:=1;
@@ -182,8 +204,9 @@ var topline,curline,cx,cy,cols,scrnsize,lines,
       updatecpos;
    end;
 
+   { Restore the editing position. }
    procedure repos (dorefresh:boolean);
-   var cl,tl:integer;
+   var cl,tl:integer;  { Result of curline, Result of topline }
    begin
       checkspaces;
       cl:=curline;
@@ -199,8 +222,9 @@ var topline,curline,cx,cy,cols,scrnsize,lines,
       else fullrefresh;
    end;
 
+   { Refresh the affected lines. }
    procedure partrefresh;  { Refreshes from CY }
-   var cnt,n:integer;
+   var cnt,n:integer;  { Number of entries }
    begin
       (**)
       {for n:=curline-1 to 101 do m.text[n]:='';}
@@ -218,6 +242,7 @@ var topline,curline,cx,cy,cols,scrnsize,lines,
       end;
   end;
 
+  { Move up one screen. }
   procedure pageup;
   begin
      checkspaces;
@@ -227,6 +252,7 @@ var topline,curline,cx,cy,cols,scrnsize,lines,
      repos(true)
   end;
 
+  { Move down one screen. }
   procedure pagedn;
   begin
      checkspaces;
@@ -236,12 +262,14 @@ var topline,curline,cx,cy,cols,scrnsize,lines,
      repos (true)
   end;
 
+  { Scroll down a line. }
   procedure scrolldown;
   begin
      topline:=curline-lines+2;
      repos (true)
   end;
 
+   { Scroll up a line. }
    procedure scrollup;
    begin
       if topline<1 then begin
@@ -256,6 +284,7 @@ var topline,curline,cx,cy,cols,scrnsize,lines,
       end;
    end;
 
+   { Return to the start of the message. }
    procedure topofmsg;
    begin
      checkspaces;
@@ -269,8 +298,9 @@ var topline,curline,cx,cy,cols,scrnsize,lines,
      end
    end;
 
+   { Redraw to the end of the line. }
    procedure updateToEol;
-   var cnt:integer;
+   var cnt:integer;  { Number of entries }
    begin
       savecsr;
       prompt(copy(m.text[curline],cx,255));
@@ -278,13 +308,15 @@ var topline,curline,cx,cy,cols,scrnsize,lines,
       restorecsr
    end;
 
+   { Process a typed character. }
    procedure letterkey (k:char);
    var l:^astr;
       w:astr;
       n,ox:integer;
       q:char;
-      inserted,refr:boolean;
+      inserted,refr:boolean;  { Inserted flag, Refr flag }
 
+      { Scroll after wrapping a word. }
       procedure scrollwwrap;
       begin
          if topline > 0 then begin
@@ -359,6 +391,7 @@ var topline,curline,cx,cy,cols,scrnsize,lines,
       if insertmode and (cx<=length(l^)) then updatetoeol;
    end;
 
+   { Move the cursor one column left. }
    procedure back;
    begin
       if cx=1 then begin
@@ -375,6 +408,7 @@ var topline,curline,cx,cy,cols,scrnsize,lines,
       end
    end;
 
+   { Move the cursor one column right. }
    procedure fowrd;
    begin
       if cx>length(m.text[curline]) then begin
@@ -392,6 +426,7 @@ var topline,curline,cx,cy,cols,scrnsize,lines,
       end
    end;
 
+   { Delete the character at the cursor. }
    procedure del;
    begin
       if length(m.text[curline])=0 then begin
@@ -404,6 +439,7 @@ var topline,curline,cx,cy,cols,scrnsize,lines,
       else updatetoeol;
    end;
 
+   { Move to the start of the line. }
    procedure beginline;
    begin
       if cx=1 then exit;
@@ -411,6 +447,7 @@ var topline,curline,cx,cy,cols,scrnsize,lines,
       updatecpos
    end;
 
+   { Move to the end of the line. }
    procedure endline;
    var dx:integer;
    begin
@@ -420,6 +457,7 @@ var topline,curline,cx,cy,cols,scrnsize,lines,
       updatecpos
    end;
 
+   { Move up one line. }
    procedure upline;
    var chx:boolean;
       l:integer;
@@ -437,6 +475,7 @@ var topline,curline,cx,cy,cols,scrnsize,lines,
       else scrolldown;
    end;
 
+   { Move down one line. }
    procedure downline;
    var chx:boolean;
       l:integer;
@@ -455,6 +494,7 @@ var topline,curline,cx,cy,cols,scrnsize,lines,
       else scrollup;
    end;
 
+   { Erase the preceding character. }
    procedure bkspace;
    begin
       if (m.text[curline] = '') then begin
@@ -469,6 +509,7 @@ var topline,curline,cx,cy,cols,scrnsize,lines,
    end;
 
 
+   { Read a quote line number. }
    procedure qnum(var i:integer);
    var s:string[5];
    begin
@@ -479,17 +520,19 @@ var topline,curline,cx,cy,cols,scrnsize,lines,
       if (s='') then badnum:=TRUE;
    end;
 
+   { Select text to quote from the original message. }
    procedure doquote;
    type qline=array [1..101] of string[79];
-   var f:text;
+   var f:text;  { Working text stream }
        tmp,t1:integer;
-       blah,done:boolean;
+       blah,done:boolean;  { Blah flag, Loop exit flag }
        pp,x,rr1,rr2:integer;
-       quotefrom:string[40];
-       qlinef:array[1..2] of string[79];
-       spos:byte;
-       ql:^qline;
+       quotefrom:string[40];  { Original message author }
+       qlinef:array[1..2] of string[79];  { Lines available to quote }
+       spos:byte;  { String offset }
+       ql:^qline;  { Pointer to ql }
 
+      { Open the text available for quoting. }
       function openquotefile : boolean;
       begin
          openquotefile:=FALSE;
@@ -598,6 +641,7 @@ var topline,curline,cx,cy,cols,scrnsize,lines,
       end; {if openquotefile}
    end;
 
+   { Display editor commands. }
    procedure help;
    begin
       cls;
@@ -606,6 +650,7 @@ var topline,curline,cx,cy,cols,scrnsize,lines,
       fullrefresh;
    end;
 
+   { Advance to the next line. }
    procedure crlf;
    var k:char;
       i:byte;
@@ -643,6 +688,7 @@ var topline,curline,cx,cy,cols,scrnsize,lines,
       downline;
    end;
 
+   { Process a continued word. }
    function conword:boolean;
    var l:^astr;
    begin
@@ -655,6 +701,7 @@ var topline,curline,cx,cy,cols,scrnsize,lines,
       conword:=false;
    end;
 
+   { Move to the preceding word. }
    procedure wordleft;
    begin
       repeat
@@ -676,6 +723,7 @@ var topline,curline,cx,cy,cols,scrnsize,lines,
       else updatecpos
    end;
 
+   { Move to the following word. }
    procedure wordright;
    begin
       repeat
@@ -695,6 +743,7 @@ var topline,curline,cx,cy,cols,scrnsize,lines,
       else updatecpos
    end;
 
+   { Delete a word. }
    procedure worddel;
    var l:^astr;
        b:byte;
@@ -713,8 +762,9 @@ var topline,curline,cx,cy,cols,scrnsize,lines,
       updatetoeol;
    end;
 
+   { Remove the current line. }
    procedure deleteline;
-   var cnt : byte;
+   var cnt : byte;  { Number of entries }
    begin
       {deletethis;}
       if m.numlines = 1 then begin
@@ -728,6 +778,7 @@ var topline,curline,cx,cy,cols,scrnsize,lines,
       partrefresh;
    end;
 
+   { Insert a blank line. }
    procedure insertline;
    begin
       if m.numlines>=maxlines then exit;
@@ -736,6 +787,7 @@ var topline,curline,cx,cy,cols,scrnsize,lines,
       partrefresh
    end;
 
+   { Split the current line. }
    procedure breakline;
    begin
       if (m.numlines>=maxlines) or (cy=lines) or (cx=1) or (cx>length(m.text[curline])) then exit;
@@ -745,6 +797,7 @@ var topline,curline,cx,cy,cols,scrnsize,lines,
       partrefresh
    end;
 
+   { Combine adjacent lines. }
    procedure joinlines;
    var n:integer;
    begin
@@ -759,6 +812,7 @@ var topline,curline,cx,cy,cols,scrnsize,lines,
       partrefresh;
    end;
 
+   { Handle escape from the editor. }
    procedure userescape;
    var k:char;
    begin
@@ -773,6 +827,7 @@ var topline,curline,cx,cy,cols,scrnsize,lines,
       until (k<>'[') or (hangup);
    end;
 
+   { Erase text through the end of the line. }
    procedure deleteeol;
    begin
       cleareol;
@@ -791,6 +846,7 @@ var topline,curline,cx,cy,cols,scrnsize,lines,
       updatecpos
    end;}
 
+   { Dispatch an editor keystroke. }
    procedure processkey;
    var k:char;
    begin
@@ -824,7 +880,7 @@ var topline,curline,cx,cy,cols,scrnsize,lines,
       end;
    end;
 
-var cnt:integer;
+var cnt:integer;  { Number of entries }
     mp:boolean;
 begin
    ansireedit:=false;

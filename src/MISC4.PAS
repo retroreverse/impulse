@@ -1,3 +1,4 @@
+{ Questionnaires and response files. }
 { Misc Stuff 4 }
 {$A+,B+,F+,I+,L+,O+,R-,S-,V-}
 unit misc4;
@@ -14,16 +15,18 @@ procedure readasw1(fn:astr);
 
 implementation
 
+{ Process a questionnaire. }
 procedure readq(filen:astr; infolevel:integer);
-var infile,outfile,outfile1:text;
-    ps,ns,es,infilename,outfilename:astr;
+var infile,outfile,outfile1:text;  { Working text stream, Output filename }
+    ps,ns,es,infilename,outfilename:astr;  { Source path, Destination path }
     level0name,
     s : string;
-    resp:string[79];
-    len:string[2];
-    time,x,y,i:integer;
-    outp:char;
+    resp:string[79];  { Response text }
+    len:string[2];  { Data length }
+    time,x,y,i:integer;  { File time stamp }
+    outp:char;  { Outp character }
 
+   { Write responses to a file. }
    procedure dumptofile;
    begin
       reset(outfile1);
@@ -125,14 +128,16 @@ begin
    printingfile:=FALSE;
 end;
 
+{ Read questionnaire responses. }
 procedure readasw(usern:integer; fn:astr);
-var qf:text;
-    user:userrec;
+var qf:text;  { Working text stream }
+    user:userrec;  { Caller account }
     ps,ns,es:astr;
     qs:string[255];
-    i,userntimes:integer;
-    abort,next,userfound,usernfound,ufo:boolean;
+    i,userntimes:integer;  { Number of submissions }
+    abort,next,userfound,usernfound,ufo:boolean;  { Loop control, cancellation and selection state }
 
+   { Check for an exact response match. }
    procedure exactmatch;
    begin
       reset(qf);
@@ -150,6 +155,7 @@ var qf:text;
       until (eof(qf)) or (userfound) or (abort);
    end;
 
+   { Compare a response with a caller name. }
    procedure usernmatch;
    begin
       sprompt(#3#7+'No exact user name matches; user number was found ');
@@ -223,9 +229,10 @@ begin
    end;
 end;
 
+{ Read questionnaire responses. }
 procedure readasw1(fn:astr);
-var ps,ns,es:astr;
-    usern:integer;
+var ps,ns,es:astr;  { Path component }
+    usern:integer;  { Account number }
 begin
    nl;
    print('Read InfoForm answers -');

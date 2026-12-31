@@ -1,3 +1,4 @@
+{ Rumor posting and display. }
 {$A+,B+,F+,I+,L+,O+,R-,S-,V-}
 { Rumor Section }
 Unit Rumors;
@@ -15,12 +16,13 @@ uses
    common,   common1,  common2,  common3,  common5,  output,   records,
    strProc,  sys;
 
-var r :rumorRec;
-    rmFile: file of rumorRec;
+var r :rumorRec;  { Rumor entry }
+    rmFile: file of rumorRec;  { File of rumor records }
 
+{ Check whether rumors are available. }
 function anyRumors : boolean;
 var i : word;
-    r2 : rumorRec;
+    r2 : rumorRec;  { Rumor entry }
 begin
    anyRumors := false;
    reset(rmFile);
@@ -32,6 +34,7 @@ begin
    reset(rmFile);
 end;
 
+{ Compose a rumor. }
 procedure makeRumor;
 begin
    rewrite(RmFile);
@@ -40,9 +43,10 @@ begin
    reset(rmFile);
 end;
 
+{ Select a rumor at random. }
 Procedure RandomRumor;
-Var max,n:word;
-    stop : boolean;
+Var max,n:word;  { File length }
+    stop : boolean;  { Stop requested }
 Begin
    stop := false;
    Assign(RmFile, status^.gfilepath+'rumors.dat');
@@ -69,11 +73,12 @@ Begin
    Close(RmFile);
 end;
 
+{ Store a new rumor. }
 Procedure AddRumor;
 var i  : word;
     go ,
-    added : boolean;
-    r2 : rumorRec;
+    added : boolean;  { Entry appended }
+    r2 : rumorRec;  { Rumor entry }
 
 Begin
    added := false;
@@ -107,6 +112,7 @@ Begin
    pauseScr;
 End;
 
+{ Show posted rumors. }
 Procedure ListRumors;
 var
    x : word;
@@ -133,6 +139,7 @@ Begin
    pauseScr;
 End;
 
+{ Remove a rumor. }
 procedure deleteRumor;
 var   x      : word;
       s      : string;

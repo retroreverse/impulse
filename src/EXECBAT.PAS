@@ -1,3 +1,4 @@
+{ Batch command execution. }
 {$A+,B+,F+,I+,L+,O+,R-,S+,V-}
 unit execbat;
 
@@ -8,10 +9,10 @@ uses
    common3,  myio;
 
 var
-  wind:windowrec;
-  sx,sy:integer;
-  wascls,savtw:boolean;
-  savcurwind:integer;
+  wind:windowrec;  { Saved text window }
+  sx,sy:integer;  { Saved cursor position }
+  wascls,savtw:boolean;  { Screen previously cleared, Saved tw }
+  savcurwind:integer;  { Saved text window }
 
 procedure execbatch(var ok:boolean; showit:boolean;
                     bfn,tfn,dir,batline:astr; oklevel:integer);
@@ -21,6 +22,7 @@ procedure shel2;
 
 implementation
 
+{ Run a batch command and collect its exit status. }
 procedure execbatch(var ok:boolean;     { result                     }
                     showit:boolean;     { show working on user side  }
                     bfn:astr;           { .BAT filename              }
@@ -28,9 +30,9 @@ procedure execbatch(var ok:boolean;     { result                     }
                     dir:astr;           { directory takes place in   }
                     batline:astr;       { .BAT file line to execute  }
                     oklevel:integer);   { DOS errorlevel for success }
-var bfp:text;
-    odir,todev:astr;
-    i,rcode:integer;
+var bfp:text;  { Stream for bfn }
+    odir,todev:astr;  { Original working directory, Todev text }
+    i,rcode:integer;  { Process exit status }
 begin
    todev:=' ';
    if ((showit) and (incom)) then todev:=' > '+status^.remdevice+' < con '
@@ -62,14 +64,15 @@ begin
    else ok:=TRUE;
 end;
 
+{ Run a batch command and collect its exit status. }
 procedure pexecbatch(showit:boolean;     { show working on user side  }
                      bfn:astr;           { .BAT filename              }
                      tfn:astr;           { UNUSED -----------         }
                      dir:astr;           { directory takes place in   }
                      batline:astr;       { .BAT file line to execute  }
                  var retlevel:integer);  { DOS errorlevel returned    }
-var tfp,bfp:text;
-    odir,todev:astr;
+var tfp,bfp:text;  { Working text stream, Stream for bfn }
+    odir,todev:astr;  { Original working directory, Todev text }
 begin
    {todev:=' > nul';}
    if (showit) and (incom) then todev:=' > '+status^.remdevice+' < con '
@@ -106,6 +109,7 @@ begin
    {$I-} erase(bfp); {$I+}
 end;
 
+{ Run a command through the DOS shell. }
 procedure shel(s:astr);
 begin
    wascls:=FALSE;
@@ -128,6 +132,7 @@ begin
    {if (not status^.istopwindow) then sclearwindow;}
 end;
 
+{ Run a command through the DOS shell. }
 procedure shel2;
 begin
    if (wascls) then begin

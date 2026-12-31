@@ -1,3 +1,4 @@
+{ DOS process launch and environment handling. }
 Unit exec;
 
 Interface
@@ -181,7 +182,7 @@ type
    spawn_check_proc = function (cmdbat: integer; swapping: integer; var execfn: string; var progpars: string)
                                : integer;
 var
-   spawn_check: spawn_check_proc;
+   spawn_check: spawn_check_proc;  { Process launch hooks }
 
 {>e
    The 'swap_prep' variable can be accessed from the spawn_check
@@ -208,12 +209,12 @@ type
                   handle: integer;        {e EMS/XMS/File handle }
                   total_mcbs: integer;    {e Total number of MCBs }
                   swapmethod: byte;       {e Method for swapping }
-                  swapfilename: array [0..80] of char;
+                  swapfilename: array [0..80] of char;  { Memory swap path }
                                           {e Swap file name if swapping to file }
                   end;
 
 var
-   swap_prep: prep_block;
+   swap_prep: prep_block;  { Process launch hooks }
 
 { ------------------------------------------------------------------------- }
 
@@ -269,12 +270,12 @@ type
 var
    envptr: stringarrptr;   { Pointer to the changed environment }
    envcnt: integer;        { Count of environment strings }
-   cmdpath: string;
-   cmdpars: string;
-   drive: string [3];
-   dir: string [67];
-   name: string [9];
-   ext: string [5];
+   cmdpath: string;  { Command interpreter path }
+   cmdpars: string;  { Command arguments }
+   drive: string [3];  { DOS drive designation }
+   dir: string [67];  { Directory path }
+   name: string [9];  { Program name }
+   ext: string [5];  { File extension }
 
 
 {$L spawnp}
@@ -291,6 +292,7 @@ function prep_swap (method: integer; var swapfn): integer; external;
 
 { helper routine }
 
+{ Find the first character in a set. }
 function strpbrk (par, pattern: string): integer;
    { find position of any one of the characters in 'pattern' in string 'par' }
    var
@@ -307,12 +309,13 @@ function strpbrk (par, pattern: string): integer;
 
 { Environment routines }
 
+{ Count environment entries. }
 function envcount: integer;
 
    { Returns count of strings in environment. }
 
    var
-      cnt: integer;
+      cnt: integer;  { Number of entries }
    begin
    if envptr = nil { If not yet changed }
       then envcount := dos.envcount
@@ -320,6 +323,7 @@ function envcount: integer;
    end;
 
 
+{ Read an environment entry. }
 function envstr (index: integer): string;
 
    { Returns environment string 'index' }
@@ -335,6 +339,7 @@ function envstr (index: integer): string;
    end;
 
 
+{ Compare environment variable names. }
 function name_eq (var n1, n2: string): boolean;
 
    { Compares search string 'n1' with environment string 'n2'.
@@ -342,7 +347,7 @@ function name_eq (var n1, n2: string): boolean;
 
    var
       i: integer;
-      eq: boolean;
+      eq: boolean;  { Comparison matched }
    begin
    i := 1;
    eq := false;
@@ -353,14 +358,15 @@ function name_eq (var n1, n2: string): boolean;
    end;
 
 
+{ Search the DOS environment. }
 function searchenv (var str: string): integer;
 
    { Search for environment string, returns index in 'envptr' array.
      Assumes 'envptr' is not NIL. }
 
    var
-      idx: integer;
-      found: boolean;
+      idx: integer;  { Current entry number }
+      found: boolean;  { Match located }
    begin
    idx := 0;
    found := false;
@@ -377,13 +383,14 @@ function searchenv (var str: string): integer;
    end;
 
 
+{ Retrieve an environment value. }
 function getenv (envvar: string): string;
 
    { Returns value of environment string specified by name. }
 
    var
-      strp: stringptr;
-      eq: integer;
+      strp: stringptr;  { Strp text }
+      eq: integer;  { Comparison matched }
    begin
    if envptr = nil { If not yet changed }
       then getenv := dos.getenv (envvar)
@@ -400,6 +407,7 @@ function getenv (envvar: string): string;
    end;
 
 
+{ Locate the environment block. }
 procedure init_envptr;
 
    { Initialise 'envptr' array. Called when 'putenv' is used for the
@@ -424,14 +432,15 @@ procedure init_envptr;
    end;
 
 
+{ Set an environment entry. }
 procedure putenv (envvar: string);
 
    { Adds the string 'envvar' to the environment, or changes the
      environment string if the name is already present. }
 
    var
-      idx, eq: integer;
-      help: stringarrptr;
+      idx, eq: integer;  { Current entry number, Comparison matched }
+      help: stringarrptr;  { Dynamic storage }
       tmpvar : string;
    begin
    if envptr = nil
@@ -478,13 +487,14 @@ procedure putenv (envvar: string);
 
 { Routines to search for files }
 
+{ Try a filename extension. }
 function tryext (var fn: string): integer;
 
    { Try '.COM', '.EXE', and '.BAT' on current filename, modify filename if found. }
 
    var
-      nfn: filename;
-      ok: boolean;
+      nfn: filename;  { Destination filename }
+      ok: boolean;  { Operation succeeded }
    begin
    tryext := 1;
    nfn := fn + '.COM';
@@ -506,15 +516,16 @@ function tryext (var fn: string): integer;
    end;
 
 
+{ Search for the requested file. }
 function findfile (var fn: string): integer;
 
    { Try to find the file 'fn' in the current path. Modifies the filename
      accordingly. }
 
    var
-      path: string;
+      path: string;  { Directory path }
       i, j: integer;
-      hasext, found, check: integer;
+      hasext, found, check: integer;  { Hasext value, Match located, Result of checkpath }
    begin
    if fn = ''
       then begin
@@ -602,9 +613,10 @@ function findfile (var fn: string): integer;
    are copied and inserted into the command line.
 <}
 
+{ Resolve the command interpreter path. }
 procedure getcmdpath;
    var
-      i, found: integer;
+      i, found: integer;  { Match located }
    begin
    if length (cmdpath) > 0
       then exit;
@@ -650,6 +662,7 @@ procedure getcmdpath;
    end;
 
 
+{ Locate temporary storage. }
 function tempdir (var outfn: filename): boolean;
 
    { Set temporary file path.
@@ -658,8 +671,8 @@ function tempdir (var outfn: filename): boolean;
      Otherwise check if given path is a valid directory.
    }
    var
-      stmp: array [0..3] of filename;
-      i, res: integer;
+      stmp: array [0..3] of filename;  { Stmp table }
+      i, res: integer;  { Reserved space }
 
    begin
    stmp [0] := getenv ('TMP');
@@ -684,13 +697,14 @@ function tempdir (var outfn: filename): boolean;
 
 {$IFDEF REDIRECT}
 
+{ Parse command redirection. }
 function parse_redirect (var par: string; idx: integer;
                          var stdin, stdout, stderr: pstring): boolean;
    var
-      ch: char;
-      fnp: pstring;
-      fn: string;
-      app, i, beg, fne: integer;
+      ch: char;  { Input character }
+      fnp: pstring;  { Dynamic storage }
+      fn: string;  { File name }
+      app, i, beg, fne: integer;  { Result of strpbrk }
 
    begin
    i := idx;
@@ -774,21 +788,22 @@ function parse_redirect (var par: string; idx: integer;
 
 
 
+{ Launch an external DOS program. }
 function do_exec (xfn: string; pars: string; spawn: integer;
                   needed: word; newenv: boolean): integer;
    label
       exit;
    var
-      cmdbat: integer;
-      swapfn: filename;
-      avail: word;
-      regs: registers;
-      envlen, einx: word;
-      idx, len, rc: integer;
-      envp: bytearrayptr;
-      swapping: integer;
+      cmdbat: integer;  { Result of findfile }
+      swapfn: filename;  { Name of swap file }
+      avail: word;  { Available for chat }
+      regs: registers;  { Interrupt register values }
+      envlen, einx: word;  { Dynamic storage, Data to copy }
+      idx, len, rc: integer;  { Current entry number, Data length }
+      envp: bytearrayptr;  { Dynamic storage }
+      swapping: integer;  { Result of spawn }
 {$IFDEF REDIRECT}
-      stdin, stdout, stderr: pstring;
+      stdin, stdout, stderr: pstring;  { Argument to parse_redirect }
 {$ENDIF}
    begin
 {$IFDEF REDIRECT}

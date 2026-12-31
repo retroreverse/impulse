@@ -1,3 +1,4 @@
+{ Screen history and scrollback. }
 {$G+,O+}
 unit SCRLBK;
 
@@ -17,9 +18,9 @@ var
   topscrline:integer;             {Line In Buffer At Top Of Screen}
   amtscrllines:integer;           {Amount OF Scrollines}
   bottombuffer,topbuffer:integer; {Top and bottom of the buffer}
-  myscrolly:byte;
-  okscrollback:boolean;
-  beforeview:boolean;
+  myscrolly:byte;  { Scrollback row }
+  okscrollback:boolean;  { Screen history available }
+  beforeview:boolean;  { Scrollback display state }
 
 procedure initializescrlback;     {Callled At Logon, along with getmems}
 Procedure viewscrollback;
@@ -30,8 +31,9 @@ implementation
 uses common5, common2;
 
 var
-  row,column:byte;
+  row,column:byte;  { Screen row, Screen column }
 
+{ Allocate the screen history buffer. }
 procedure initializescrlback;
 {Copies The First 25Lines Of The Text And Colors To The Arrays}
 var
@@ -56,6 +58,7 @@ begin
   topscrline:=1;
 end;
 
+{ Display the selected history page. }
 procedure myview;
 var
   i,b:integer;
@@ -73,6 +76,7 @@ begin
   topscrline:=b+1;
 end;
 
+{ Move up one line. }
 procedure upline;
 begin
    if topscrline<>topbuffer then begin
@@ -82,6 +86,7 @@ begin
    end;
 end;
 
+{ Move down one line. }
 procedure downline;
 begin
    if curscrlline<>bottombuffer then begin
@@ -91,6 +96,7 @@ begin
    end;
 end;
 
+{ Move up one screen. }
 procedure pagemeup;
 var i:byte;
 begin
@@ -104,6 +110,7 @@ begin
   end;
 end;
 
+{ Move down one screen. }
 procedure pagemedown;
 var i:byte;
 begin
@@ -117,14 +124,15 @@ begin
   end;
 end;
 
+{ Browse saved console output. }
 procedure viewscrollback;
 var
   i:longint;
-  abort:boolean;
+  abort:boolean;  { Cancellation requested }
   k:char;
   x,y:byte;
-  windr : windowrec;
-  oldF2 : byte;
+  windr : windowrec;  { Saved text window }
+  oldF2 : byte;  { Saved f2key }
 
   {
   procedure restoremyscreen;
@@ -195,10 +203,12 @@ begin
   cursoron(true);
 end;
 
+{ Append output to the history buffer. }
 procedure addtoscroll(CurrentY:byte);
 {Copies the current line of text on the screen to scrollback buffer}
 var I:integer;
 
+  { Copy screen data from video memory. }
   procedure copyfrommem;
   begin
     for column:=1 to 80 do begin

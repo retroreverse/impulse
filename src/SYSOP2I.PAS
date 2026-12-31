@@ -1,3 +1,4 @@
+{ Network and offline mail settings. }
 {Fido Setup}
 {$A+,B+,D-,E+,F+,I+,L+,N-,O+,R-,S-,V-}
 unit sysop2i;
@@ -20,12 +21,13 @@ begin
   if (c<>^M) then i:=ord(c)-48;
 end;*)
 
+{ Configure FidoNet settings. }
 procedure pofido;
-var fidorf:file of fidorec;
+var fidorf:file of fidorec;  { File of fido records }
     c:char;
-    cc:integer;
+    cc:integer;  { Command character }
     s:string[27];
-    done,changed:boolean;
+    done,changed:boolean;  { Loop exit flag, Unsaved edits }
 begin
    done:=FALSE;
    repeat

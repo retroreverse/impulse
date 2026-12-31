@@ -1,3 +1,4 @@
+{ Message display. }
 {$A+,B+,F+,I+,L+,O+,R-,S-,V-}
 unit mail3;
 
@@ -14,6 +15,7 @@ implementation
 
 uses ansidrv;
 
+{ Handle a message reader command. }
 function what00(b:byte; s:string):string;
 begin
    if (b=0) then s:=caps(s)
@@ -33,19 +35,21 @@ end;
 
 
 { anum=actual, mnum=M#/t#, tnum=m#/T# }
+{ Display messages and handle reader commands. }
 procedure readmsg(style:byte; anum,mnum,tnum:longint; var abort,next:boolean);
-var mhead:mheaderrec;
-    mixr:msgindexrec;
-    pdt:packdatetime;
-    dt:ldatetimerec;
+var mhead:mheaderrec;  { Message header }
+    mixr:msgindexrec;  { Message index entry }
+    pdt:packdatetime;  { Date and time stamp }
+    dt:ldatetimerec;  { Calendar and clock fields }
     pr,s,s1:string;
-    code:char;
-    debug,pp:integer;
-    r,t:text;
-    brdsig,lng,maxm,totload:longint;
-    i,numread:word;
-    done,pub,seeanon,usemci,usereal,isfido:boolean;
+    code:char;  { Result code }
+    debug,pp:integer;  { Diagnostic setting }
+    r,t:text;  { Working text stream }
+    brdsig,lng,maxm,totload:longint;  { Board identifier, Data length, Maxm value, Total entries loaded }
+    i,numread:word;  { Bytes or records read }
+    done,pub,seeanon,usemci,usereal,isfido:boolean;  { Loop exit flag, Seeanon flag, Usemci flag, Use real names, Isfido flag }
 
+  { Leave the current message operation. }
   procedure getout;
   begin
     gotlastmheader:=TRUE;

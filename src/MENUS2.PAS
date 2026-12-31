@@ -1,3 +1,4 @@
+{ Menu rendering and command visibility. }
 (* Menuing System - 2 *)
 {$A+,B+,F+,I+,L+,O+,R-,S-,V-}
 unit menus2;
@@ -15,19 +16,20 @@ function oksecurity(i:integer; var cmdnothid:boolean):boolean;
 procedure showthismenu;
 procedure dopulls(var inp : string);
 
-var gotcommand:boolean;
+var gotcommand:boolean;  { Command selected }
 
 implementation
 
 uses menus, menus3;
 
+{ Process pull-down menu choices. }
 procedure dopulls(var inp : string);
-var cc,c:char;
-    newcmd,s:string;
-    ckey,rep,ex,x,numberofchoices:integer;
-    pp,qq,choice,tries,zz,xx,yy,i:integer;
-    execnum:array [1..50] of integer;
-    done:boolean;
+var cc,c:char;  { Command character }
+    newcmd,s:string;  { Newcmd text }
+    ckey,rep,ex,x,numberofchoices:integer;  { Ckey value, Loop index, Numberofchoices value }
+    pp,qq,choice,tries,zz,xx,yy,i:integer;  { Menu selection, Attempt count }
+    execnum:array [1..50] of integer;  { Numeric input }
+    done:boolean;  { Loop exit flag }
 
 begin
   done:=false;
@@ -163,14 +165,15 @@ begin
  end; {while (not done) and (not hangup) do begin}
 end; {begin}
 
+{ Load the menu definition. }
 procedure readin;
-var infile        : file;
+var infile        : file;  { Stream for curmenu }
     s             ,
-    lcmdlistentry : string;
+    lcmdlistentry : string;  { Command listing entry }
     i             ,
     j             : byte;
-    d             : menurec;
-    newNoc        : byte;
+    d             : menurec;  { Block transfer data }
+    newNoc        : byte;  { Updated command count }
 begin
    cmdlist:='';
    noc:=0;
@@ -258,17 +261,20 @@ begin
    end;
 end;
 
+{ Display available commands. }
 procedure showcmds(listtype:integer);
-var i,j,numrows:integer;
+var i,j,numrows:integer;  { Number of rows }
     s,s1:astr;
-    abort,next:boolean;
+    abort,next:boolean;  { Cancellation requested, Skip to the next entry }
 
+  { Render a menu entry. }
   function type1(i:integer):astr;
   begin
     type1:=mn(i,3)+mlnnomci(cmdr[i].ckeys,3)+mlnnomci(cmdr[i].cmdkeys,4)+
            mlnnomci(cmdr[i].mstring,15);
   end;
 
+  { Show the flag letter or a dash. }
   function sfl(b:boolean; c:char):char;
   begin
     if (b) then sfl:=c else sfl:='-';
@@ -320,6 +326,7 @@ begin
   else print('- No Commands on this menu -');
 end;
 
+{ Test access to this command. }
 function oksecurity(i:integer; var cmdnothid:boolean):boolean;
 begin
    oksecurity:=FALSE;
@@ -499,6 +506,7 @@ if (not (pulldown in menur.menuflags)) then begin
   end;
 end;}
 
+{ Render the current menu. }
 procedure showthismenu;
 {var s:bstr;}
 begin

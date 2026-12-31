@@ -1,3 +1,4 @@
+{ DOS commands and bulk uploads. }
 (* impDos - online dos emulator *)
 {$A+,B+,F+,I+,L+,O+,R-,S-,V-}
 unit impDos;
@@ -14,8 +15,9 @@ procedure miniDos;
 implementation
 
 uses ulcheck;
-var xword:array[1..9] of astr;
+var xword:array[1..9] of astr;  { Parsed command arguments }
 
+{ Split the command into arguments. }
 procedure parse(s:astr);
 var i,j,k:integer;
 begin
@@ -35,24 +37,28 @@ begin
    end;
 end;
 
+{ Process a DOS command. }
 procedure minidos;
-var curdir,s,s1:astr;
-    abort,next,done,restr,nocmd,nospace:boolean;
+var curdir,s,s1:astr;  { Current directory }
+    abort,next,done,restr,nocmd,nospace:boolean;  { Loop control, cancellation and selection state }
 
+   { Show the version information. }
    procedure versionInfo;
    begin
       sprint('|NLImpDOS(R) Version '+ver+'|NLCopyrighted by Tumyeto Software|NL');
    end;
 
+   { Process a DOS command. }
    procedure docmd(cmd:astr);
-   var fi:file of byte;
-       f:file;
-       ps,ns,es,op,np:astr;
+   var fi:file of byte;  { File of byte records }
+       f:file;  { Working binary file }
+       ps,ns,es,op,np:astr;  { Original path }
        s1,s2,s3:astr;
-       numfiles,tsiz:longint;
-       retlevel,i,j:integer;
-       b,ok,wasrestr:boolean;
+       numfiles,tsiz:longint;  { File count, Transfer size }
+       retlevel,i,j:integer;  { DOS exit code }
+       b,ok,wasrestr:boolean;  { Operation succeeded, Original access restrictions }
 
+      { Check command restrictions. }
       function restr1:boolean;
       begin
          restr1:=restr;

@@ -1,3 +1,4 @@
+{ Menu and command editor. }
 { Menu Editor }
 {$A+,B+,D-,F+,I+,L+,O+,R-,S-,V-}
 unit sysop7m;
@@ -15,19 +16,21 @@ procedure memm(scurmenu:astr; var menuchanged:boolean);
 
 implementation
 
+{ Edit a configuration string. }
 procedure instring(var v:astr; len:integer);
-var changed:boolean;
+var changed:boolean;  { Unsaved edits }
 begin
    if (incom) then inputwnwc(v,len,changed)
    else v:=NInput(WhereX,WhereY,v,len);
 end;
 
+{ Modify a command. }
 procedure memm(scurmenu:astr; var menuchanged:boolean);
-var xpnt,ypnt,i1,i2,ii,z:integer;
+var xpnt,ypnt,i1,i2,ii,z:integer;  { Menu cursor position }
     c:char;
     s:astr;
     b:byte;
-    redraw,bb:boolean;
+    redraw,bb:boolean;  { Refresh required }
 
 begin
    prompt('Begin editing at which? (1-'+cstr(noc)+') : '); inu(ii);

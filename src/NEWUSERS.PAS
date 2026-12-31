@@ -1,3 +1,4 @@
+{ New account registration. }
 { New user stuff }
 {$A+,B+,F+,I+,L+,O+,R-,S-,V-}
 unit newusers;
@@ -15,10 +16,11 @@ procedure newuserinit(nam:astr);
 implementation
 
 var
-  newusername:astr;
+  newusername:astr;  { Name for the new account }
 
+{ Apply automatic validation. }
 function autov:boolean;
-var list:text;
+var list:text;  { Stream for status }
     s:string;
 begin
    autov:=false;
@@ -33,6 +35,7 @@ begin
    end;
 end;
 
+{ Collect initial registration details. }
 procedure p1;
 var i : integer;
 begin
@@ -52,12 +55,13 @@ begin
    sl1('New user applied for access : '+caps(thisuser.name));
 end;
 
+{ Complete the registration sequence. }
 procedure p2;
-var user:userrec;
+var user:userrec;  { Caller account }
     i,j:integer;
-    nuvfile:file of nuvrec;
-    thisnuv:nuvrec;
-    done : boolean;
+    nuvfile:file of nuvrec;  { File of nuv records }
+    thisnuv:nuvrec;  { New user ballot }
+    done : boolean;  { Loop exit flag }
 begin
    if (not hangup) then begin
       reset(uf);
@@ -169,9 +173,10 @@ begin
    nl;
 end;
 
+{ Set up a new caller account. }
 procedure newuser;
-var i,tries:integer;
-    pw:astr;
+var i,tries:integer;  { Attempt count }
+    pw:astr;  { Access password }
 begin
 {   if (status^.numusers>=status^.maxusers) then begin
       sl1(#3#9+'Maximum user count has been reached.');
@@ -218,6 +223,7 @@ begin
    useron:=TRUE;
 end;
 
+{ Set up a new caller account. }
 procedure newuserinit(nam:astr);
 begin
    newusername:=nam;

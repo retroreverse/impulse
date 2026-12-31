@@ -1,3 +1,4 @@
+{ Script execution and response handling. }
 {$A+,B+,F+,I-,L+,O+,R-,S-,V-}
 Unit Script;
 
@@ -10,8 +11,9 @@ procedure DoScript(Fn:String);
 Implementation
 
 Uses Menus, Menus2;
+{ Decode one script line. }
 function decomp_line(s : string) : string;
-var cnt : byte;
+var cnt : byte;  { Number of entries }
     tmp : string;
 begin
   tmp := '';
@@ -20,16 +22,17 @@ begin
   decomp_line := tmp;
 end;
 
+{ Execute the script. }
 procedure doscript(fn:string);
 type
  vrec = record  {this is where variables are put}
- n: string[8];
- p: string[80];
+ n: string[8];  { Variable name }
+ p: string[80];  { Assigned text }
  end;
 
  trec = record {trapkeys}
- k: char;
- l: string[10];
+ k: char;  { Trapped key }
+ l: string[10];  { Target label }
  end;
 
 const
@@ -58,8 +61,9 @@ var
   tmp, tmp2, tmp3: string;                {temps}
   tmpn: integer;                          {another fucking temp var}
   blah: boolean;                          {i'm bored of temp vars}
-  oldmenu:string;
+  oldmenu:string;  { Saved menu }
 
+{ Trim leading spaces. }
 function LTrim(stri: string): string;
 	begin
   	while (stri[1] = ' ') and (Length(stri) > 0) do
@@ -67,9 +71,10 @@ function LTrim(stri: string): string;
     LTrim := stri;
   end;
 
+{ Trim trailing spaces. }
 function RTrim(stri: string): string;
   var
-  	ok: boolean;
+  	ok: boolean;  { Operation succeeded }
 	begin
   	ok := false;
     if Length(stri) > 0 then
@@ -84,6 +89,7 @@ function RTrim(stri: string): string;
     RTrim := stri;
   end;
 
+{ Trim surrounding spaces. }
 function Trim(stri: string): string;
   begin
   	while stri[1] = ' ' do
@@ -93,14 +99,16 @@ function Trim(stri: string): string;
   	Trim := stri;
   end;
 
+{ Validate numeric input. }
 function GoodNum(s: string): boolean;
   var
-  	i, code: integer;
+  	i, code: integer;  { Result code }
 	begin
   	Val(s, i, code);
     GoodNum := (code = 0);
 	end;
 
+{ Remove the selected entry. }
 function Remove(st: string; ch: char): string;
 	begin
   	while Pos(ch, st) > 0 do
@@ -108,6 +116,7 @@ function Remove(st: string; ch: char): string;
     Remove := st;
   end;
 
+{ Interpret control character notation. }
 function CtrlStr(st: string): string;
 	var
   	tmp: string;
@@ -125,6 +134,7 @@ function CtrlStr(st: string): string;
     CtrlStr := tmp;
   end;
 
+{ Pad the number with leading zeroes. }
 function LeadZero(st: string): string;
 	begin
   	if Length(st) = 1 then
@@ -132,11 +142,12 @@ function LeadZero(st: string): string;
     LeadZero := st;
   end;
 
+{ Format a time interval. }
 function TimeStr(st: string): string;
   var
-  	hr, mn, sc, s1, yr, mt, dy, dw: word;
+  	hr, mn, sc, s1, yr, mt, dy, dw: word;  { Clock fields, Calendar fields }
     tmp: string;
-    ct: byte;
+    ct: byte;  { Loop index }
 	begin
     GetTime(hr, mn, sc, s1);
     GetDate(yr, mt, dy, dw);
@@ -158,6 +169,7 @@ function TimeStr(st: string): string;
     TimeStr := tmp;
   end;
 
+{ List script variables. }
 procedure DisplayVars;
 	var
   	c2: byte;
@@ -173,6 +185,7 @@ procedure DisplayVars;
     end;
   end;
 
+{ Look up a script variable. }
 function FindVar(s: string): string;
   var
   	tmp: string;
@@ -185,6 +198,7 @@ function FindVar(s: string): string;
   	FindVar := tmp;
   end;
 
+{ Assign a script variable. }
 procedure SetVar(n, s: string);
   var
   	c2: byte;
@@ -220,6 +234,7 @@ procedure SetVar(n, s: string);
     end;
   end;
 
+{ Build the set of trapped inputs. }
 procedure MakeTrapSet;
 	var
   	c2: byte;
@@ -232,6 +247,7 @@ procedure MakeTrapSet;
     end;
   end;
 
+{ List active traps. }
 procedure DisplayTraps;
 	var
   	c2: byte;
@@ -249,6 +265,7 @@ procedure DisplayTraps;
     	Writeln('   Esc = ', CtrlStr(trapesc));
   end;
 
+{ Remove installed traps. }
 procedure ClearTraps;
   var
   	c: byte;
@@ -261,6 +278,7 @@ procedure ClearTraps;
     trapesc := '';
   end;
 
+{ Locate a matching trap. }
 function FindTrap(k: char): string;
   var
   	tmp: string;
@@ -273,6 +291,7 @@ function FindTrap(k: char): string;
   	FindTrap := tmp;
   end;
 
+{ Register an input trap. }
 procedure SetTrap(k: char; s: string);
   var
   	c2: byte;
@@ -307,6 +326,7 @@ procedure SetTrap(k: char; s: string);
     end;
   end;
 
+{ Display the script stack. }
 procedure DisplayStack;
 	var
   	c2: integer;
@@ -322,10 +342,11 @@ procedure DisplayStack;
     end;
   end;
 
+{ Expand embedded display codes. }
 function Expand(st: string): string;
 	var
 	  s: string;
-    val: string;
+    val: string;  { Result of FindVar }
     c2, c3, c4: byte;
 	begin
     while Pos('&', st) > 0 do
@@ -349,6 +370,7 @@ function Expand(st: string): string;
     Expand := st;
   end;
 
+{ Read the script line. }
 function Line(num: integer): string;
   var
     s: string;
@@ -402,10 +424,11 @@ function Line(num: integer): string;
     Line := RTrim(LTrim(s));
   end;
 
+{ Search for matching records. }
 function Search(l: string): integer;
   var
   	c2: integer;
-    s, lb: string;
+    s, lb: string;  { Result of strAllCaps }
 	begin
     if l <> '' then
     begin
@@ -432,6 +455,7 @@ function Search(l: string): integer;
 	  Search := c2-1;
   end;
 
+{ Extract the command name. }
 function Cmd(st: string): string;
 	begin
     st := strAllCaps(st);
@@ -440,6 +464,7 @@ function Cmd(st: string): string;
     Cmd := st;
   end;
 
+{ Read one command parameter. }
 function Parm(st: string; num: byte): string;
   var
   	c2: byte;
@@ -456,6 +481,7 @@ function Parm(st: string; num: byte): string;
     Parm := st;
   end;
 
+{ Read the parameter text. }
 function ParmLine(st: string; num: byte): string;
   var
   	c2: byte;
@@ -470,6 +496,7 @@ function ParmLine(st: string; num: byte): string;
     ParmLine := st;
   end;
 
+{ Compare script operands. }
 procedure Compare(s1, s2: string);
   var
     tmp: string;
@@ -495,6 +522,7 @@ procedure Compare(s1, s2: string);
     SetVar('COMPARE', tmp);
   end;
 
+{ Evaluate a conditional comparison. }
 function IfComp(symb: string): boolean;
   var
   	tmp: string;
@@ -503,6 +531,7 @@ function IfComp(symb: string): boolean;
     IfComp := (Pos(tmp, symb) > 0);
   end;
 
+{ Push a script stack entry. }
 procedure PushStack(l: integer);
 	begin
   	stack[stackpos] := l;
@@ -512,6 +541,7 @@ procedure PushStack(l: integer);
 	    Inc(stackpos);
   end;
 
+{ Pop a script stack entry. }
 procedure PopStack;
 	begin
     if stackpos = 0 then
@@ -520,21 +550,25 @@ procedure PopStack;
 	  	Dec(stackpos);
   end;
 
+{ Enable the selected option. }
 function Onf(st: string): boolean;
 	begin
   	Onf := (strAllCaps(st) = 'ON');
   end;
 
+{ Disable the selected option. }
 function Off(st: string): boolean;
 	begin
   	Off := (strAllCaps(st) = 'OFF');
   end;
 
+{ Extract the first character. }
 function Char1(s: string): char;
 	begin
   	Char1 := s[1];
   end;
 
+{ Initialize script execution. }
 procedure Startup(fn: string);
  var c:integer;
 	begin
@@ -563,6 +597,7 @@ procedure Startup(fn: string);
     Reset(f);
   end;
 
+{ Release script resources. }
 procedure Shutdown;
 var c:integer;
 begin
@@ -576,6 +611,7 @@ begin
   {$I+}
 end;
 
+{ Execute the script. }
 procedure Run;
   var
     tmpn:integer;
@@ -583,7 +619,7 @@ procedure Run;
     wx, wy: byte;
     d: DirStr;
     n: NameStr;
-    fuckup,done:boolean;
+    fuckup,done:boolean;  { Loop exit flag }
     e: ExtStr;
 
 begin

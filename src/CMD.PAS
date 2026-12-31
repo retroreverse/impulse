@@ -1,3 +1,4 @@
+{ System information and caller commands. }
 { MISC. Commands }
 {$A+,B+,F+,I+,L+,O+,R-,S-,V-}
 
@@ -14,22 +15,25 @@ implementation
 
 uses common, common1, common2, common3, records, asmSauce;
 
+{ Report remaining stack space. }
 procedure cmdShowStackFree;
 begin
    sprint(^M^J'Stack space free : ' + cStr(sPtr) + ' bytes');
 end;
 
+{ Report available heap space. }
 procedure cmdShowHeapFree;
 begin
    sprint(^M^J'Heap space free : ' + cStr(memAvail) + ' bytes');
 end;
 
+{ Display caller one-liners. }
 procedure cmdOneliners;
-var ft:file of oneLineRec;
+var ft:file of oneLineRec;  { File of one line records }
     i,
-    kn:byte;
-    r:oneLineRec;
-    sp:array[1..15] of oneLineRec;
+    kn:byte;  { Loop index }
+    r:oneLineRec;  { Field being edited }
+    sp:array[1..15] of oneLineRec;  { One-line messages }
 begin
    for i:= 1 to 15 do sp[i] := '';
    i := 0;
@@ -69,12 +73,14 @@ begin
    pauseScr;
 end;
 
+{ Read artwork metadata. }
 procedure cmdGetSauce(ansFile,template,dizPath : string;showStuff : boolean);
 Var TempFile,
-    FileDiz:Text;
+    FileDiz:Text;  { Working text stream }
     Tmp:String;
-    EndTmp:Boolean;
+    EndTmp:Boolean;  { End tmp flag }
 
+   { Filter the supplied text. }
    Function Filter(S:String):String;
    Var i:integer;
        tmp:string[10];

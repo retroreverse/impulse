@@ -1,3 +1,4 @@
+{ Caller lists and chat requests. }
 (* Misc Commands/Functions *)
 {$A+,B+,F+,I+,L+,O+,R-,S-,V-}
 
@@ -21,8 +22,9 @@ uses
    mail2,    sys;
 
 (* toggle ice color *)
+{ Select bright background handling. }
 procedure HighBackground(Onn: boolean);
-var DisplayRegs    : Registers;
+var DisplayRegs    : Registers;  { DOS or BIOS register block }
 Begin
    With DisplayRegs Do Begin
       AX := $1003;
@@ -32,6 +34,7 @@ Begin
 end;
 
 (* Reqest sysop chat *)
+{ Page the sysop for chat. }
 procedure reqchat(x:astr);
 var i:integer;
     s:string[70];
@@ -62,10 +65,11 @@ end;
 
 
 (* User list *)
+{ List caller accounts. }
 procedure userlist;
-Var RecF:File of userrec;
-    RecFi:userRec;
-    pos:byte;
+Var RecF:File of userrec;  { File of caller accounts }
+    RecFi:userRec;  { Caller account }
+    pos:byte;  { Byte offset }
 
 Begin
    (* Initialze the user file *)
@@ -98,10 +102,11 @@ Begin
 End;
 
 (* Print the last callers *)
+{ Show recent callers. }
 procedure lastcaller;
-Var RecF:File of lcallers;
-    RecFi:lcallers;
-    pos:byte;
+Var RecF:File of lcallers;  { File of lcallers records }
+    RecFi:lcallers;  { Record position }
+    pos:byte;  { Byte offset }
 Begin
    (* Initialize the file *)
    Assign(Recf,status^.gfilepath+'laston.dat');

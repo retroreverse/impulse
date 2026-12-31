@@ -1,3 +1,4 @@
+{ Private mail handling. }
 {$A+,B+,F+,I+,L+,O+,R-,S-,V-}
 unit mail4;
 
@@ -17,8 +18,9 @@ implementation
 
 uses menus, menus2;
 
-var emailtitle:string[20];
+var emailtitle:string[20];  { Emailtitle text }
 
+{ Prepare a reply to the current letter. }
 procedure autoreply;
 var i:integer;
 begin
@@ -26,25 +28,27 @@ begin
   email1(i,emailtitle);
 end;
 
+{ Present messages from the caller's mailbox. }
 procedure readmail;
 const hellfreezesover=FALSE;
-var t:text;
-    u:userrec;
-    mheader:mheaderrec;
-    mixr:msgindexrec;
-    pdt:packdatetime;
-    dt:ldatetimerec;
-    cmds,s,s1:string;
-    brdsig,totload:longint;
-    crec,i,j,k,mnum,mw,snum:integer;
+var t:text;  { Working text stream }
+    u:userrec;  { Caller account }
+    mheader:mheaderrec;  { Message header }
+    mixr:msgindexrec;  { Message index entry }
+    pdt:packdatetime;  { Date and time stamp }
+    dt:ldatetimerec;  { Calendar and clock fields }
+    cmds,s,s1:string;  { Cmds text }
+    brdsig,totload:longint;  { Board identifier, Total entries loaded }
+    crec,i,j,k,mnum,mw,snum:integer;  { Crec value, Message number, Selection number }
     c:char;
     bb:byte;
     abort,b,bakw,done,done1,dotitles,errs,found,hasshown1,holdit,
-      justdel,next,noreshow,seeanon:boolean;
+      justdel,next,noreshow,seeanon:boolean;  { Justdel flag, Skip to the next entry, Suppress refresh, Seeanon flag }
 
+  { Locate the selected letter. }
   procedure findit;
-  var orec:integer;
-      abort:boolean;
+  var orec:integer;  { Result of crec }
+      abort:boolean;  { Cancellation requested }
   begin
     orec:=crec; done1:=TRUE; found:=FALSE;
     if (bakw) then begin
@@ -74,6 +78,7 @@ var t:text;
     exit;
   end;
 
+  { Fit a value to two digits. }
   function tch(c:char; i:integer):string;
   var s:string;
   begin
@@ -81,6 +86,7 @@ var t:text;
     tch:=s;
   end;
 
+  { Leave the current message operation. }
   procedure getout;
   begin
     closebrd;

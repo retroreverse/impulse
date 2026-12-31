@@ -1,3 +1,4 @@
+{ Upload validation and credit. }
 {$A+,B+,F+,I+,L+,O+,R-,S-,V-}
 unit file10;
 
@@ -17,15 +18,16 @@ implementation
 uses
    misc5;
 
+{ Move the selected entry. }
 procedure move;
-var ff:file;
-    f:ulfrec;
-    v:verbrec;
-    s,s1,s2,fl,fn:astr;
+var ff:file;  { Input binary file }
+    f:ulfrec;  { File directory entry }
+    v:verbrec;  { Extended file description }
+    s,s1,s2,fl,fn:astr;  { Archive file list, File name }
     x,i:longint;
-    pl,rn,dbn,oldfileboard:integer;
+    pl,rn,dbn,oldfileboard:integer;  { File record position or block count, Record number, Argument to changefileboard, Previous selection to restore }
     c:char;
-    espace,nospace,done,abort,next,ok:boolean;
+    espace,nospace,done,abort,next,ok:boolean;  { Loop control, cancellation and selection state }
 begin
   nl;
   print('Move files.');
@@ -151,9 +153,10 @@ begin
   end;
 end;
 
+{ Credit the uploader for the file. }
 procedure creditfile(var u:userrec; un:integer; var f:ulfrec; credit:boolean);
-var rfpts:real;
-    gotpts:longint;
+var rfpts:real;  { File credit before rounding }
+    gotpts:longint;  { Points awarded }
 begin
    if (not status^.fileptratio) then gotpts:=0
    else begin
@@ -182,18 +185,19 @@ begin
    if (un=usernum) then showudstats;
 end;
 
+{ Select file entries for editing. }
 procedure editfiles;
-var ff:file;
+var ff:file;  { Stream for memuboard.dlpath }
     temp:string[30];
     vbi:string;
-    u:userrec;
-    f,f1:ulfrec;
-    v:verbrec;
-    fn,fd,s,sel:astr;
-    fsize:longint;
-    vb,pl,rn,i,x:integer;
+    u:userrec;  { Caller account }
+    f,f1:ulfrec;  { File directory entry }
+    v:verbrec;  { Extended file description }
+    fn,fd,s,sel:astr;  { File name }
+    fsize:longint;  { File size in bytes }
+    vb,pl,rn,i,x:integer;  { File record position or block count, Record number }
     c,c1:char;
-    dontshowlist,done,done2,abort,next:boolean;
+    dontshowlist,done,done2,abort,next:boolean;  { Suppress listing, Loop exit flag, Done2 flag, Cancellation requested, Skip to the next entry }
 begin
   nl;
   print('Edit files.');
@@ -434,18 +438,20 @@ begin
   end;
 end;
 
+{ Review uploaded files for validation. }
 procedure validatefiles;
 var i:integer;
     c:char;
-    abort,next,isglobal,ispoints,isprompt:boolean;
+    abort,next,isglobal,ispoints,isprompt:boolean;  { Loop control, cancellation and selection state }
 
+  { Review uploaded files for validation. }
   procedure valfiles(b:integer; var abort,next:boolean);
-  var u:userrec;
-      f:ulfrec;
+  var u:userrec;  { Caller account }
+      f:ulfrec;  { File directory entry }
       s:astr;
-      lng:longint;
-      oldboard,pl,rn:integer;
-      shownalready:boolean;
+      lng:longint;  { Data length }
+      oldboard,pl,rn:integer;  { Previous selection to restore, File record position or block count, Record number }
+      shownalready:boolean;  { Entry already displayed }
   begin
     oldboard:=fileboard;
     if (fileboard<>b) then changefileboard(b);

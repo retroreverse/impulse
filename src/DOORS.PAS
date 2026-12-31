@@ -1,3 +1,4 @@
+{ Door drop files and external program launch. }
 { Doors }
 {$A+,B+,F+,I+,L+,O+,R-,S-,V-}
 unit doors;
@@ -13,6 +14,7 @@ procedure dodoorfunc(kind:char; cline:astr);
 
 implementation
 
+{ Format a time interval. }
 function timestr:astr;
 var i:astr;
 begin
@@ -20,10 +22,11 @@ begin
    timestr:=i;
 end;
 
+{ Prepare the caller's session and run a door. }
 function process_door(s:astr):astr;
 var i:integer;
-    sda,namm:astr;
-    sdoor:string[255];
+    sda,namm:astr;  { Result of caps }
+    sdoor:string[255];  { Door command }
 begin
    namm:=caps(thisuser.realname);
    sdoor:='';
@@ -60,8 +63,9 @@ begin
    process_door:=sdoor;
 end;
 
+{ Write the Impulse door drop file. }
 procedure imp_drop_file;
-var fp:text;
+var fp:text;  { Stream for ProgName }
 begin
    assign(fp,ProgName+'.IDF');
    rewrite(fp);
@@ -96,9 +100,10 @@ begin
    close(fp);
 end;
 
+{ Write the DORINFO1.DEF drop file. }
 procedure write_dorinfo1_def(rname:boolean);  (* RBBS-PC's DORINFO1.DEF *)
-var fp:text;
-    first,last:astr;
+var fp:text;  { Output text stream }
+    first,last:astr;  { Range boundary }
     s:astr;
 begin
    assign(fp,'dorinfo1.def');
@@ -146,8 +151,9 @@ begin
    close(fp);
 end;
 
+{ Write the DOOR.SYS drop file. }
 procedure write_door_sys(rname:boolean);    (* GAP's DOOR.SYS *)
-var fp:text;
+var fp:text;  { Output text stream }
     i:integer;
     s:astr;
 begin
@@ -190,11 +196,13 @@ begin
   close(fp);
 end;
 
+{ Write the CHAIN.TXT drop file. }
 procedure write_chain_txt;
-var fp:text;
-    ton,tused:real;
+var fp:text;  { Working text stream }
+    ton,tused:real;  { Elapsed session time }
     s:string[20];
 
+   { Encode a Boolean for the drop file. }
    function bo(b:boolean):astr;
    begin
      if b then bo:='1'
@@ -248,11 +256,12 @@ begin
    close(fp);
 end;
 
+{ Prepare the caller's session and run a door. }
 procedure dodoorfunc(kind:char; cline:astr);
-var doorstart,doorend,doortime:datetimerec;
-    s,cline2:astr;
-    retcode,savsl,savdsl:integer;
-    realname:boolean;
+var doorstart,doorend,doortime:datetimerec;  { Calendar and clock fields }
+    s,cline2:astr;  { Result of cline }
+    retcode,savsl,savdsl:integer;  { Command exit status, Saved thisuser.sl, Saved thisuser.dsl }
+    realname:boolean;  { Caller name on record }
 begin
    realname:=FALSE;
    if ((sqoutsp(cline)='') and (incom)) then begin

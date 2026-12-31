@@ -1,3 +1,4 @@
+{ Menu loading and command dispatch. }
 (* Menuing System *)
 {$A+,B+,F+,I+,L+,O+,R-,S-,V-,T+}
 Unit Menus;
@@ -27,10 +28,11 @@ Implementation
 uses logon1,sys;
 
 
+{ Load the menu definition. }
 Procedure readin2;
 var s:string;
-    nacc:boolean;
-    oldmnu : string;
+    nacc:boolean;  { Access denied }
+    oldmnu : string;  { Saved mnu }
 begin
    readin;
    nacc:=FALSE;
@@ -66,12 +68,13 @@ end;}
 
 const numenters : byte = 0;
 
+{ Read the caller's menu choice. }
 procedure getcmd(var s:string);
-var s1,ss,oss,shas0,shas1:string;
+var s1,ss,oss,shas0,shas1:string;  { Shas0 text, Shas1 text }
     i:integer;
-    c2,c,cc:char;
-    oldco:byte;
-    gotcmd,has0,has1,has2:boolean;
+    c2,c,cc:char;  { Command character }
+    oldco:byte;  { Saved curco }
+    gotcmd,has0,has1,has2:boolean;  { Command selected, Has0 flag, Has1 flag, Has2 flag }
 begin
    s:='';
    if (buf<>'') then if (copy(buf,1,1)='`') then begin
@@ -173,18 +176,20 @@ end;
     end;
 end;
 
+{ Run the menu command loop. }
 procedure mainmenuhandle(var cmd:string);
 var fb:integer;
-    fbnum:array [1..maxuboards] of integer;
-    count:byte;
+    fbnum:array [1..maxuboards] of integer;  { Area number lookup }
+    count:byte;  { Number of entries }
     mb:integer;
-    mbnum:array [1..maxboards] of integer;
-    ckey, newarea:integer;
-    done, wantshow:boolean;
-    newcmd, s:string;
+    mbnum:array [1..maxboards] of integer;  { Area number lookup }
+    ckey, newarea:integer;  { Ckey value, Selected destination area }
+    done, wantshow:boolean;  { Loop exit flag, Display requested }
+    newcmd, s:string;  { Newcmd text }
 
+   { Switch message areas by number. }
    procedure mbnumchange;
-   var acc:boolean;
+   var acc:boolean;  { Result of mbaseac }
        b2,b:integer;
    begin
       b:=1;
@@ -202,8 +207,9 @@ var fb:integer;
       end;
    end;
 
+   { Switch file areas by number. }
    procedure fbnumchange;
-   var acc:boolean;
+   var acc:boolean;  { Result of fbaseac }
        b2,b:integer;
    begin
       b:=1;
@@ -304,8 +310,9 @@ begin
    menuactiv:=false;
 end;
 
+{ Dispatch a selected menu command. }
 procedure fcmd(cmd:string; var i:integer; noc:integer; var cmdexists,cmdnothid:boolean);
-var done:boolean;
+var done:boolean;  { Loop exit flag }
 begin
    done:=FALSE;
    repeat
@@ -318,9 +325,10 @@ begin
    if (i>noc) then i:=0;
 end;
 
+{ Run the menu command loop. }
 procedure domenuexec(cmd:string; var newmenucmd:string);
-var cmdacs,cmdnothid,cmdexists,done:boolean;
-    nocsave,i:integer;
+var cmdacs,cmdnothid,cmdexists,done:boolean;  { Command access condition, Command visible to caller, Matching command present, Loop exit flag }
+    nocsave,i:integer;  { Saved command count }
 begin
    if (newmenucmd<>'') then begin
       cmd:=newmenucmd;
@@ -348,14 +356,16 @@ begin
    end;
 end;
 
+{ Dispatch a selected menu command. }
 procedure domenucommand(var done:boolean; cmd:string; var newmenucmd:string);
-var filvar:text;
-    mheader:mheaderrec;
+var filvar:text;  { Working text stream }
+    mheader:mheaderrec;  { Message header }
     tmp,tmp1,tmp2,cms,s,s1,s2:string;
     l,i:integer;
-    ws,cnfc,k,br,c1,c2,c:char;
-    dn,abort,next,b,nocmd:boolean;
+    ws,cnfc,k,br,c1,c2,c:char;  { Cnfc character }
+    dn,abort,next,b,nocmd:boolean;  { Cancellation requested, Skip to the next entry, No command selected }
 
+   { Handle a semicolon command sequence. }
    function semicmd(x:integer):string;
    var s:string;
        i,p:integer;

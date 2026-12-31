@@ -1,3 +1,4 @@
+{ DOS commands and bulk uploads. }
 (* File System 5 *)
 {$A+,B+,F+,I+,L+,O+,R-,S-,V-}
 unit file5;
@@ -13,20 +14,22 @@ procedure uploadall;
 
 implementation
 
+{ Import all eligible files. }
 procedure uploadall;
-var bn,savflistopt:integer;
-    addall,rr,bb,abort,next,sall:boolean;
-    maxlen:integer;
+var bn,savflistopt:integer;  { Board number, Saved flistopt }
+    addall,rr,bb,abort,next,sall:boolean;  { Addall flag, Cancellation requested, Skip to the next entry, Include every file }
+    maxlen:integer;  { Field width limit }
 
+   { Select files for upload. }
    procedure uploadfiles(b:integer; var abort,next:boolean);
-   var fi:file of byte;
-      f:ulfrec;
-      v:verbrec;
-      fn:astr;
-      convtime:real;
-      oldboard,pl,rn,gotpts,i:integer;
-      choice,c:char;
-      ulcheck,decide,hangafter,ok,convt,firstone:boolean;
+   var fi:file of byte;  { File of byte records }
+      f:ulfrec;  { File directory entry }
+      v:verbrec;  { Extended file description }
+      fn:astr;  { File name }
+      convtime:real;  { Time spent converting archives }
+      oldboard,pl,rn,gotpts,i:integer;  { Previous selection to restore, File record position or block count, Record number, Points awarded }
+      choice,c:char;  { Menu selection }
+      ulcheck,decide,hangafter,ok,convt,firstone:boolean;  { Selection and progress flags }
 
    begin
       addall:=false;

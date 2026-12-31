@@ -1,3 +1,4 @@
+{ External upload checks. }
 { Upload Checker }
 {$A+,B+,E+,F+,I+,L+,N-,O+,R-,S-,V-}
 unit ulcheck;
@@ -13,13 +14,15 @@ uses
    Crt,      myio,     Dos,      common,   common1,  common2,  common3,
    Common5,  ansidrv,  records,  cmd,      file1;
 
+{ Launch the external upload checker. }
 Procedure External_ULcheck(fname:string);
-var ret:integer;
+var ret:integer;  { Return code }
 
+   { Split the command into arguments. }
    function parse(s:astr):astr;
    var i:integer;
-      sda,namm:astr;
-      sdoor:string;
+      sda,namm:astr;  { Result of caps }
+      sdoor:string;  { Door command }
    begin
       namm:=caps(thisuser.realname);
       sdoor:='';
@@ -44,28 +47,30 @@ begin
    shelldos(FALSE,parse(status^.startdir),ret);
 end;
 
+{ Examine the uploaded file. }
 procedure ulexamine(s,f:string);
-Var RCode:Integer;
+Var RCode:Integer;  { Process exit status }
 
-    CCurPosY:Array [1..5] Of Byte;
-    CCurPosX:Array [1..5] Of Byte;
-    CC:Byte;
+    CCurPosY:Array [1..5] Of Byte;  { Saved cursor coordinates }
+    CCurPosX:Array [1..5] Of Byte;  { Saved cursor coordinates }
+    CC:Byte;  { Saved color attribute }
 
-    C2CurPosY:Array [1..5] Of Byte;
-    C2CurPosX:Array [1..5] Of Byte;
-    C2C:Byte;
+    C2CurPosY:Array [1..5] Of Byte;  { Saved cursor coordinates }
+    C2CurPosX:Array [1..5] Of Byte;  { Saved cursor coordinates }
+    C2C:Byte;  { C2 c value }
 
-    StXPos:Array [1..5] Of byte;
-    StYPos:Array [1..5] Of byte;
+    StXPos:Array [1..5] Of byte;  { Starting screen coordinates }
+    StYPos:Array [1..5] Of byte;  { Starting screen coordinates }
     STC:Byte;
 
-    EndXPos:Array [1..5] Of byte;
-    EndYPos:Array [1..5] Of byte;
-    EndC:Byte;
+    EndXPos:Array [1..5] Of byte;  { Ending screen coordinates }
+    EndYPos:Array [1..5] Of byte;  { Ending screen coordinates }
+    EndC:Byte;  { Final text attribute }
 
-    DoneX : Byte;
-    DoneY : Byte;
+    DoneX : Byte;  { Cursor position on completion }
+    DoneY : Byte;  { Cursor position on completion }
 
+{ Save the cursor position and text attribute. }
 Procedure GetC(Num:Byte);
 Begin
    CCurPosX[Num]:=WhereX;
@@ -73,6 +78,7 @@ Begin
    CC:=TextAttr;
 End;
 
+{ Save the alternate cursor and color state. }
 Procedure GetC2(Num:Byte);
 Begin
    C2CurPosY[Num]:=WhereX;
@@ -80,6 +86,7 @@ Begin
    C2C:=TextAttr;
 End;
 
+{ Record the start position of a status field. }
 Procedure GetStart(Num:Byte);
 Begin
    STXPos[Num]:=WhereX;
@@ -87,6 +94,7 @@ Begin
    STC:=TextAttr;
 End;
 {#27+'['+cstr(y)+';'+cstr(x)+'H'}
+{ Record the end position of a status field. }
 Procedure GetEnd(Num:Byte);
 Begin
    EndXPos[Num]:=WhereX;
@@ -94,12 +102,14 @@ Begin
    EndC:=TextAttr;
 End;
 
+{ Remember where to show completion. }
 Procedure GetDone;
 begin
    DoneX := WhereX;
    DoneY := WhereY;
 end;
 
+{ Return the completion label for a check. }
 Function EndIt(Num:Byte):String;
 Begin
    Case Num Of
@@ -111,6 +121,7 @@ Begin
    End;
 End;
 
+{ Display a checker message. }
 Procedure ShowMsg(X,Y:Byte; Msg:String; Color:Byte);
 Begin
    Goxy(X,Y);
@@ -118,6 +129,7 @@ Begin
    Prompt(Msg);
 End;
 
+{ Return the progress label for a check. }
 Function Start(Num:byte):String;
 Begin
    Case Num Of
@@ -128,24 +140,25 @@ Begin
       5:Start:='Getting Description ';
    End;
 End;
+{ Refresh the console screen. }
 procedure showscr(fn:string);
-var f:file;
+var f:file;  { Input binary file }
     oaa,
     abort,
-    next : boolean;
+    next : boolean;  { Skip to the next entry }
     c2,
     c,
     k : char;
     xpoint,
-    ypoint : byte;
+    ypoint : byte;  { Screen row }
     tmp:string;
     i:integer;
     pub:boolean;
-    ansiBuf: ^ansiBufType;
+    ansiBuf: ^ansiBufType;  { Block transfer data }
     sread,
-    tRead : longint;
-    code : byte;
-    read : integer;
+    tRead : longint;  { Read position }
+    code : byte;  { Result code }
+    read : integer;  { Block transfer data }
     x    : integer;
 
 begin
@@ -238,6 +251,7 @@ begin
    dispose(ansiBuf);
 end;
 
+{ Print upload information. }
 procedure printul(fn:string);
 var i:integer;
     s:string;
@@ -264,8 +278,8 @@ end;
       if (pos('.ARJ',fn)<>0) then shelldos(false,'arj e f '+fn+' file_id.diz '+status^.temppath+' > nul', rcode);
    end;}
 
-var ok:boolean;
-    wind:windowrec;
+var ok:boolean;  { Operation succeeded }
+    wind:windowrec;  { Saved text window }
 begin
    pauseme:=false;
    PrintUl('ULCHECK');

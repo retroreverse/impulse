@@ -1,3 +1,4 @@
+{ GIF information for file listings. }
 {$A+,B+,F+,I+,L+,O+,R-,S-,V-}
 unit file14;
 
@@ -15,10 +16,11 @@ procedure addgifspecs;
 
 implementation
 
+{ Read GIF image dimensions. }
 procedure getgifspecs(fn:astr; var sig:astr; var x,y,c:word);
-var f:file;
-    rec:array[1..11] of byte;
-    c1,i,numread:word;
+var f:file;  { Input binary file }
+    rec:array[1..11] of byte;  { Block transfer data }
+    c1,i,numread:word;  { Bytes or records read }
 begin
   assign(f,fn);
   {$I-} reset(f,1); {$I+}
@@ -45,8 +47,9 @@ begin
   for i:=1 to c1 do c:=c*2;
 end;
 
+{ Process GIF image information. }
 procedure dogifspecs(fn:astr; var abort,next:boolean);
-var s,sig:astr;
+var s,sig:astr;  { Identification signature }
     x,y,c:word;
 begin
   getgifspecs(fn,sig,x,y,c);
@@ -59,14 +62,15 @@ begin
   printacr(s,abort,next);
 end;
 
+{ Include GIF details in the description. }
 procedure addgifspecs;
-var f:ulfrec;
-    gifstart,gifend,tooktime:datetimerec;
-    s,sig:astr;
-    totfils:longint;
+var f:ulfrec;  { File directory entry }
+    gifstart,gifend,tooktime:datetimerec;  { Calendar and clock fields }
+    s,sig:astr;  { Identification signature }
+    totfils:longint;  { File count }
     x,y,c:word;
-    pl,rn,savflistopt:integer;
-    abort,next:boolean;
+    pl,rn,savflistopt:integer;  { File record position or block count, Record number, Saved flistopt }
+    abort,next:boolean;  { Cancellation requested, Skip to the next entry }
 begin
   nl;
   print('Adding GifSpecs to files -');

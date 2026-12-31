@@ -1,3 +1,4 @@
+{ User searches and first-call processing. }
 {$A+,B+,F+,I+,L+,O+,R-,S-,V-}
 unit misc5;
 
@@ -15,8 +16,9 @@ function blacklist(name:string):boolean;
 
 implementation
 
+{ Check the caller against the blacklist. }
 function blacklist(name:string):boolean;
-var list:text;
+var list:text;  { Stream for status }
     s:string;
 begin
    blacklist:=false;
@@ -32,12 +34,13 @@ begin
    end;
 end;
 
+{ Look up a caller in the user file. }
 procedure finduser(var s:astr; var usernum:integer);
-var user:userrec;
-    sr:smalrec;
-    nn:astr;
+var user:userrec;  { Caller account }
+    sr:smalrec;  { Short account entry }
+    nn:astr;  { Result of strallcaps }
     i,ii,t:integer;
-    sfo,ufo:boolean;
+    sfo,ufo:boolean;  { Short record file was open, User file was open }
 begin
    s:='';
    usernum:=0;
@@ -96,11 +99,12 @@ begin
    end;
 end;
 
+{ Remove a user search record. }
 procedure dsr(uname:astr);
 var t,ii:integer;
-    sr:smalrec;
-    sfo:boolean;
-    txt:text;
+    sr:smalrec;  { Short account entry }
+    sfo:boolean;  { Short record file was open }
+    txt:text;  { Ballot text }
 begin
    if (status^.multitask) then begin
       assign(txt,status^.gfilepath+'black.lst');
@@ -138,10 +142,11 @@ begin
    if (not sfo) then close(sf);
 end;
 
+{ Insert a user search record. }
 procedure isr(uname:astr; usernum:integer);
 var t,i,ii:integer;
-    sr:smalrec;
-    sfo:boolean;
+    sr:smalrec;  { Short account entry }
+    sfo:boolean;  { Short record file was open }
 begin
    sfo:=(filerec(sf).mode<>fmclosed);
    if (not sfo) then reset(sf);
@@ -173,16 +178,17 @@ begin
    if (not sfo) then close(sf);
 end;
 
+{ Handle the first logon. }
 procedure logon1st;
-var ul:text;
-    u:userrec;
-    zf:file of zlogrec;
-    fil:file of astr;
-    d1,d2:zlogrec;
+var ul:text;  { Stream for status }
+    u:userrec;  { Caller account }
+    zf:file of zlogrec;  { File of zlog records }
+    fil:file of astr;  { File of astr records }
+    d1,d2:zlogrec;  { Activity log entry }
     s,s1:astr;
-    n,z,c1,num,node,rcode:integer;
+    n,z,c1,num,node,rcode:integer;  { I/O status, Node number, Process exit status }
     c:char;
-    abort:boolean;
+    abort:boolean;  { Cancellation requested }
 begin
    node:=thisnode;
    if (spd<>strings^.locallogin) then begin

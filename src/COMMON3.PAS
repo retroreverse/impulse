@@ -1,3 +1,4 @@
+{ Caller input and line editing. }
 {$A+,B+,F+,I+,L+,O+,R-,S-,V-}
 unit common3;
 
@@ -25,6 +26,7 @@ implementation
 uses
   common, common1, common2;
 
+{ Read a length-limited input field. }
 Function Ninput(x,y:byte; s:string; len:integer):String;
 Begin
    ninput:='';
@@ -34,6 +36,7 @@ Begin
    ninput:=s;
 end;
 
+{ Read an integer and flag invalid input. }
 procedure inu(var i:integer);
 var s:string[5];
 begin
@@ -43,6 +46,7 @@ begin
    if (s='') then badini:=TRUE;
 end;
 
+{ Read a length-limited input field. }
 procedure inl(var i:longint);
 var s:string[5];
 begin
@@ -52,6 +56,7 @@ begin
    if (s='') then badini:=TRUE;
 end;
 
+{ Read a byte value and flag invalid input. }
 procedure ini(var i:byte);
 var s:string[3];
 begin
@@ -61,8 +66,9 @@ begin
   if s='' then badini:=TRUE;
 end;
 
+{ Edit a field and report whether it changed. }
 procedure inputwn1(var v:string; l:integer; flags:string; var changed:boolean);
-var s,os:string;
+var s,os:string;  { Original string }
 begin
    os:=v;
    inputmain(s,l,flags);
@@ -73,11 +79,13 @@ begin
    if (os<>v) then changed:=TRUE;
 end;
 
+{ Edit a field and report whether it changed. }
 procedure inputwn(var v:string; l:integer; var changed:boolean);
 begin
   inputwn1(v,l,'',changed);
 end;
 
+{ Edit a field and report whether it changed. }
 procedure inputwnwc(var v:string; l:integer; var changed:boolean);
 begin
   inputwn1(v,l,'c',changed);
@@ -89,13 +97,15 @@ end;
           "D" - Display old if no change
           "P" - Capitalize characters ("ERIC OMAN" --> "Eric Oman")
 *)
+{ Handle keystrokes and echo for a line of input. }
 procedure inputmain(var s:string; ml:integer; flags:string);
-var os:string;
+var os:string;  { Original string }
     cp:integer;
     c:char;
-    origcolor:byte;
-    xxupperonly,xxcolor,xxnolf,xxredisp,xxcaps:boolean;
+    origcolor:byte;  { Previous text attribute }
+    xxupperonly,xxcolor,xxnolf,xxredisp,xxcaps:boolean;  { Convert input to uppercase, Allow color codes, Suppress trailing newline, Redisplay edited input, Capitalize input }
 
+  { Erase the preceding character. }
   procedure dobackspace;
   var i:integer;
       c:byte;
@@ -168,32 +178,37 @@ begin
   if (not xxnolf) then nl;
 end;
 
+{ Read a length-limited input field. }
 procedure inputwc(var s:string; ml:integer);
 begin
    inputmain(s,ml,'c');
 end;
 
+{ Read a length-limited input field. }
 procedure input(var s:string; ml:integer);
 begin
    inputmain(s,ml,'');
    s:=strallcaps(s);
 end;
 
+{ Read a length-limited input field. }
 procedure inputl(var s:string; ml:integer);
 begin
    inputmain(s,ml,'');
 end;
 
+{ Read a field with capitalization handling. }
 procedure inputcaps(var s:string; ml:integer);
 begin
    inputmain(s,ml,'p');
 end;
 
+{ Read a menu key. }
 procedure mmkey(var s:string);
 var s1:string;
-    i,newarea:integer;
-    c,cc:char;
-    achange,bb:boolean;
+    i,newarea:integer;  { Selected destination area }
+    c,cc:char;  { Command character }
+    achange,bb:boolean;  { Field changed }
 begin
   s:='';
   if (buf<>'') then

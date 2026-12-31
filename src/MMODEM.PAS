@@ -1,3 +1,4 @@
+{ Modem command strings and line control. }
 {$A+,B+,F+,I+,L+,O+,R-,S-,V-}
 unit mmodem;
 
@@ -16,6 +17,7 @@ implementation
 
 uses common1,common2,common3;
 
+{ Send a command string to the modem. }
 procedure outmodemstring1(s:astr);
 var i:integer;
 begin
@@ -26,6 +28,7 @@ begin
    if (s<>'') then com_tx(^M);
 end;
 
+{ Send a command string to the modem. }
 procedure outmodemstring000(s:astr; showit:boolean);
 var i:integer;
 begin
@@ -41,16 +44,19 @@ begin
    com_tx(^M);
 end;
 
+{ Send a command string to the modem. }
 procedure outmodemstring(s:astr);
 begin
    outmodemstring000(s,TRUE);
 end;
 
+{ Disconnect the modem. }
 procedure dophonehangup(showit:boolean);
 var rl:real;
-    tryc,rcode:integer;
+    tryc,rcode:integer;  { Attempt counter, Process exit status }
     c:char;
 
+   { Delay for the requested interval. }
    procedure dely(r:real);
    var r1:real;
    begin
@@ -77,10 +83,11 @@ begin
    if (exist('plogoff.bat')) then shelldos(FALSE,'plogoff.bat',rcode);
 end;
 
+{ Take the modem off hook. }
 procedure dophoneoffhook(showit:boolean);
-var rl1:real;
+var rl1:real;  { Timer sample }
     c:char;
-    done:boolean;
+    done:boolean;  { Loop exit flag }
 begin
    cdelay(300);
    com_flush_rx;

@@ -1,3 +1,4 @@
+{ Directory listings and file maintenance. }
 {$A+,B+,F+,I+,L+,O+,R-,S-,V-}
 unit file9;
 
@@ -17,17 +18,20 @@ procedure pointdate;
 
 implementation
 
+{ Align the directory columns. }
 function align2(s:astr):astr;
 begin
    align2:=mln(s,12);
 end;
 
+{ Display directory information. }
 function info:astr;
 var pm:char;
     i:integer;
     s:astr;
-    dt:datetime;
+    dt:datetime;  { Date and time stamp }
 
+   { Format the time field. }
    function ti(i:integer):astr;
    var s:astr;
    begin
@@ -50,13 +54,14 @@ begin
    info:=s;
 end;
 
+{ Show a directory listing. }
 procedure dir(cd,x:astr; expanded:boolean);
-var abort,next,nofiles:boolean;
+var abort,next,nofiles:boolean;  { Cancellation requested, Skip to the next entry, Empty file selection }
     s:astr;
-    onlin:integer;
+    onlin:integer;  { Caller online status }
     ts : string[80];
     dfs:longint;
-    numfiles:integer;
+    numfiles:integer;  { File count }
 begin
    if (copy(cd,length(cd),1)<>'\') then cd:=cd+'\';
    abort:=FALSE;
@@ -100,9 +105,10 @@ begin
    sprint(s+'|NL'+strInsertComma(cStrL(freek(exdrv(cd))))+' bytes free');
 end;
 
+{ Show a directory listing. }
 procedure dirf(expanded:boolean);
-var fspec:astr;
-    abort,next:boolean;
+var fspec:astr;  { File search pattern }
+    abort,next:boolean;  { Cancellation requested, Skip to the next entry }
 begin
    nl;
    print('Raw directory.');
@@ -114,10 +120,11 @@ begin
    dir(memuboard.dlpath,fspec,expanded);
 end;
 
+{ Remove a file entry. }
 procedure deleteff(rn:integer; var pl:integer; killverbose:boolean);
 var i:integer;
-    f:ulfrec;
-    v:verbrec;
+    f:ulfrec;  { File directory entry }
+    v:verbrec;  { Extended file description }
 begin
    if (rn<=pl) and (rn>0) then begin
       dec(pl);
@@ -147,14 +154,15 @@ begin
    end;
 end;
 
+{ Remove the selected entry. }
 procedure remove;
-var done,abort,next,subit:boolean;
+var done,abort,next,subit:boolean;  { Loop exit flag, Cancellation requested, Skip to the next entry, Result of pynq }
     c:char;
-    pl,rn:integer;
-    s,fn:astr;
-    ff:file;
-    f:ulfrec;
-    u:userrec;
+    pl,rn:integer;  { File record position or block count, Record number }
+    s,fn:astr;  { File name }
+    ff:file;  { Stream for memuboard.dlpath }
+    f:ulfrec;  { File directory entry }
+    u:userrec;  { Caller account }
 begin
    nl;
    print('Remove files.');
@@ -250,10 +258,11 @@ begin
    end;
 end;
 
+{ Select working directories. }
 procedure setdirs;
 var s:astr;
     i:integer;
-    done:boolean;
+    done:boolean;  { Loop exit flag }
 begin
    nl;
    if (novice in thisuser.ac) then begin
@@ -289,6 +298,7 @@ begin
    savezscanr;
 end;
 
+{ Set the file date reference. }
 procedure pointdate;
 var s:astr;
 begin

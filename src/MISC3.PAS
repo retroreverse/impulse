@@ -1,3 +1,4 @@
+{ Caller lookup and account tools. }
 { Misc. Stuff 3 }
 {$A+,B+,F+,I+,L+,O+,R-,S-,V-}
 unit misc3;
@@ -12,13 +13,14 @@ procedure finduserws(var usernum:integer);
 
 implementation
 
+{ Look up a caller in the user file. }
 procedure finduserws(var usernum:integer);
-var user:userrec;
-    sr:smalrec;
-    nn:astr;
-    gg:integer;
+var user:userrec;  { Caller account }
+    sr:smalrec;  { Short account entry }
+    nn:astr;  { Field being edited }
+    gg:integer;  { File position }
     c:char;
-    sfo,ufo,done,asked:boolean;
+    sfo,ufo,done,asked:boolean;  { Short record file was open, User file was open, Loop exit flag, Asked flag }
 begin
    ufo:=(filerec(uf).mode<>fmclosed);
    if (not ufo) then reset(uf);

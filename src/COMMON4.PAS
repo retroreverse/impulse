@@ -1,3 +1,4 @@
+{ Conference menus and display. }
 {$A+,B+,F+,I+,L-,O-,R-,S-,V-}
 Unit Common4;
 
@@ -23,34 +24,41 @@ function domenu(var menu; numitems, start, highclr, loclr : byte; mse, timer : b
 
 Implementation
 
+{ Draw the menu heading. }
 procedure header(s:string);
 begin
    sprint(#3#9+'ş '+#3#1+s);
 end;
 
+{ Draw the top border. }
 procedure top;
 begin;
    sprint('|08ÚÄÄÄ¿');
 end;
 
+{ Draw a menu row. }
 procedure middle(c:string;s:string);
 begin
    sprint('|08³ |15'+c+' |08³  |07'+s);
 end;
 
+{ Draw the bottom border. }
 procedure bottom;
 begin
    sprint('|08ÀÄÄÄÙ');
 end;
 
+{ Handle the selected command. }
 procedure command(s:string);
 begin
    sprompt(#3#0+'Command '+#3#5+'['+#3#1+s+#3#5+'] '+#3#0);
 end;
 
 
+{ Determine the current conference. }
 Procedure CalConf(cnf:byte);
 
+  { Select a file conference. }
   Procedure FileConf;
   var fb,b,b2,i:integer;
       acc:boolean;
@@ -73,6 +81,7 @@ Procedure CalConf(cnf:byte);
     end;
   end;
 
+  { Select a message conference. }
   procedure MsgConf;
   var mb,b,b2,i:integer;
       acc:boolean;
@@ -103,12 +112,13 @@ begin
   end;
 end;
 
+{ Strip terminal formatting from the text. }
 Function StripAnsi(InString : String) : String;
 Const Esc         = Chr(27);
       Ansi_Letter = 'JDCABHmfsuK'+Chr(13);
 
-Var HiC,HiB              : Byte;
-    SaveAnsiX,SaveAnsiY  : Byte;
+Var HiC,HiB              : Byte;  { Highlight colors }
+    SaveAnsiX,SaveAnsiY  : Byte;  { Saved ansi x, Saved ansi y }
     I : Byte;
     A : Byte;
     D : Boolean;
@@ -137,15 +147,16 @@ Var HiC,HiB              : Byte;
       StripAnsi := InString;
    End;
 
+{ Run the conference menu. }
 function domenu(var menu; numitems, start, highclr, loclr : byte; mse, timer : boolean) : byte;
 type
   menucast = array [1..6] of menurec;
 var
-  cnt : byte;
-  choice : byte;
-  getkey : char;
-  oldsec : word;
-  hour,min,sec,hs : word;
+  cnt : byte;  { Number of entries }
+  choice : byte;  { Menu selection }
+  getkey : char;  { Key pressed }
+  oldsec : word;  { Clock fields }
+  hour,min,sec,hs : word;  { Clock fields }
 begin
   if start > numitems then start := 1;
   begin

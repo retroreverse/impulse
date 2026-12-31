@@ -1,3 +1,4 @@
+{ Caller preferences and account settings. }
 { OBV/2 Style User Config }
 {$A+,B+,E-,F+,I+,L+,N-,O+,R-,S-,V-}
 Unit UConfig;
@@ -12,20 +13,22 @@ Procedure ChangeUConfig;
 
 Implementation
 
+{ Edit user configuration. }
 Procedure ChangeUConfig;
-Var OPosX:Array [0..10] of byte;
-    OPosY:Array [0..10] of byte;
+Var OPosX:Array [0..10] of byte;  { Original screen position }
+    OPosY:Array [0..10] of byte;  { Original screen position }
 
-var c:char; finished,done:boolean; s:string;
+var c:char; finished,done:boolean; s:string;  { Processing complete, Loop exit flag }
     TempV:Integer;
-    user:userrec;
+    user:userrec;  { Caller account }
 
+{ Display current settings. }
 procedure showcfg;
-var tf:text;
-    oaa,abort,next,gone:boolean;
+var tf:text;  { Stream for status }
+    oaa,abort,next,gone:boolean;  { Result of allowabort, Cancellation requested, Skip to the next entry, Gone flag }
     c,k:char;
-    deux:char;
-    sin:string[2];
+    deux:char;  { Deux character }
+    sin:string[2];  { Argument to upcase }
     s:string;
     i:integer;
 begin
@@ -116,6 +119,7 @@ begin
   curco:=255-curco; cl(1);
 end;
 
+{ Edit the selected option. }
 Procedure EditOp(C:Char);
 Var Tmp:string;
     I:Integer;

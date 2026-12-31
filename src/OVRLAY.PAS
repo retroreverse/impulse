@@ -1,3 +1,4 @@
+{ Extended memory overlay support. }
 {$A-,B+,D-,F+,I-,L-,N-,O-,Q+,R-,S-,V-}
 Unit OvrLay;
 

@@ -1,3 +1,4 @@
+{ New user voting and validation. }
 (* New User Voting *)
 {$A+,B+,F+,I+,L+,O+,R-,S-,V-,T+}
 unit Nuv;
@@ -11,11 +12,12 @@ uses
    records,  common,   crt,      common5,  sysop3,   common3,  sys,
    misc4,    common2,  menus,    menus2;
 
-var thisnuv : nuvrec;
+var thisnuv : nuvrec;  { New user ballot }
 
+{ Remove review comments. }
 procedure deletecomments(commptr:integer);
-var cf:file of nuvcomrec;
-    thiscomm:nuvcomrec;
+var cf:file of nuvcomrec;  { File of nuvcom records }
+    thiscomm:nuvcomrec;  { Review comment }
 begin
    if not exist(status^.gFilePath+'nuvcmnt.dat') then exit;
    assign(cf,status^.gfilepath+'nuvcmnt.dat');
@@ -31,9 +33,10 @@ begin
    close(cf);
 end;
 
+{ Display review comments. }
 procedure readcomments;
-var cf:file of nuvcomrec;
-    thiscomm:nuvcomrec;
+var cf:file of nuvcomrec;  { File of nuvcom records }
+    thiscomm:nuvcomrec;  { Review comment }
     x:byte;
 begin
    assign(cf,status^.gfilepath+'nuvcmnt.dat');
@@ -49,25 +52,28 @@ begin
    close(cf);
 end;
 
+{ Vote on new accounts. }
 procedure newUserVote;
-var nuvfile:file of nuvrec;
+var nuvfile:file of nuvrec;  { File of nuv records }
     i,max,nuf:integer;
     s:astr;
-    done:boolean;
-    vote:char;
-    u:userrec;
+    done:boolean;  { Loop exit flag }
+    vote:char;  { Voting selection }
+    u:userrec;  { Caller account }
 
+   { Check voting eligibility. }
    function checkvote:boolean;
    var i1:integer;
-      checkstat:boolean;
+      checkstat:boolean;  { Validation status }
    begin
       checkstat:=FALSE;
       for i1:=1 to thisnuv.totvoted do if ((thisnuv.votedby[i1]=usernum) AND (thisNuv.exists)) then checkstat:=TRUE;
       checkvote:=checkstat;
    end;
 
+   { Process a new account ballot. }
    function nuvreal:integer;
-   var sofar:integer;
+   var sofar:integer;  { Entries processed }
    begin
       seek(nuvfile,0);
       sofar:=0;
@@ -78,6 +84,7 @@ var nuvfile:file of nuvrec;
       nuvreal:=sofar;
    end;
 
+   { Validate the selected account. }
    procedure valuser;
    begin
       cls;
@@ -93,6 +100,7 @@ var nuvfile:file of nuvrec;
       if(thisnuv.commentptr<>0) then deletecomments(thisnuv.commentptr);
    end;
 
+   { Remove a caller account. }
    procedure deluser;
    begin
       cls;
@@ -101,11 +109,12 @@ var nuvfile:file of nuvrec;
       thisnuv.exists := false;
     end;
 
+   { Check for review comments. }
    procedure chkforcmnt;
-   var cf:file of nuvcomrec;
-       thiscomm:nuvcomrec;
-       newcommptr,at,commat,lastat:longint;
-       done:boolean;
+   var cf:file of nuvcomrec;  { File of nuvcom records }
+       thiscomm:nuvcomrec;  { Review comment }
+       newcommptr,at,commat,lastat:longint;  { File length, Result of thisnuv.commentptr, Result of commat }
+       done:boolean;  { Loop exit flag }
    begin
       cls;
       if(pynq('Would you like to add a comment? ',false)) then begin
@@ -158,8 +167,8 @@ var nuvfile:file of nuvrec;
          close(cf);
       end;
    end;
-var nuvp : string;
-    didNuvP : boolean;
+var nuvp : string;  { Argument to mainMenuHandle }
+    didNuvP : boolean;  { Did nuv p flag }
 begin
    didNuvP := false;
    if (thisuser.sl<=status^.newsl) then exit;

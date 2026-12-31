@@ -1,3 +1,4 @@
+{ System logs and activity reports. }
 (* Sysop Config System - 11 *)
 {$A+,B+,F+,I+,L+,O+,R-,S-,V-}
 unit sysop11;
@@ -15,6 +16,7 @@ procedure showmenucmds;
 
 implementation
 
+{ Select a caller for review. }
 procedure chuser;
 var s:astr;
     i:integer;
@@ -43,13 +45,15 @@ begin
    end;
 end;
 
+{ Display activity log entries. }
 procedure zlog;
-var zf:file of zlogrec;
-    d1:zlogrec;
+var zf:file of zlogrec;  { File of zlog records }
+    d1:zlogrec;  { Activity log entry }
     s,dd:astr;
     i:integer;
-    abort,next:boolean;
+    abort,next:boolean;  { Cancellation requested, Skip to the next entry }
 
+  { Format a right-aligned text field. }
   function mrnn(i,l:integer):astr;
   begin
     mrnn:=mrn(cstr(i),l);
@@ -97,9 +101,10 @@ begin
 end;
 
 
+{ Review system log entries. }
 procedure showlogs;
 var s1,s:astr;
-    node,day:integer;
+    node,day:integer;  { Node number, Calendar fields }
 begin
   nl;
   print('SysOp Logs available for up to '+cstr(status^.backsysoplogs)+' days ago.');
@@ -130,10 +135,12 @@ begin
   end;
 end;
 
+{ Show menu commands. }
 procedure showmenucmds;
 var i:integer;
-    abort,next:boolean;
+    abort,next:boolean;  { Cancellation requested, Skip to the next entry }
 
+  { Show the flag letter or a dash. }
   function sfl(b:boolean; c:char):char;
   begin
     if (b) then sfl:=c else sfl:='-';

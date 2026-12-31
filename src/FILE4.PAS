@@ -1,3 +1,4 @@
+{ Archive member listings. }
 {$A+,B+,F+,I+,L+,O+,R-,S+,V-}
 unit file4;
 
@@ -23,8 +24,9 @@ var
   files:integer;          {* number of files *}
   level:integer;          {* output directory level *}
   filetype:integer;       {* file type (1=ARC,2=ZIP,3=ZOO,4=LZH) *}
-  aborted:boolean;
+  aborted:boolean;  { Cancellation requested }
 
+{ Replace all matching substrings. }
 function substall(src,old,new:astr):astr;
 var p:integer;
 begin
@@ -39,6 +41,7 @@ begin
    substall:=src;
 end;
 
+{ Format a zero-padded number. }
 function mnz(l:longint; w:integer):astr;
 var s:astr;
 begin
@@ -47,6 +50,7 @@ begin
    mnz:=s;
 end;
 
+{ Align a numeric column. }
 function mnr(l:longint; w:integer):astr;
 begin
    mnr:=mrn(cstrl(l),w);
@@ -54,6 +58,7 @@ end;
 
 {*------------------------------------------------------------------------*}
 
+{ Stop the operation and report the error. }
 procedure abend(var abort,next:boolean; message:string);
 begin
    nl;
@@ -64,8 +69,9 @@ begin
    next:=TRUE;
 end;
 
+{ List the contents of an archive. }
 procedure lfi(fn:astr; var abort,next:boolean);
-var t:text;
+var t:text;  { Working text stream }
     i:integer;
 begin
    fn:=sqoutsp(fn);
@@ -78,19 +84,21 @@ begin
    else sprompt('Unsupported Archive Format');
 end;
 
+{ List archive members by file record number. }
 procedure lfin(rn:integer; var abort,next:boolean);
-var f:ulfrec;
+var f:ulfrec;  { File directory entry }
 begin
    seek(ulff,rn);
    read(ulff,f);
    lfi(memuboard.dlpath+f.filename,abort,next);
 end;
 
+{ Prompt for an archive to inspect. }
 procedure lfii;
-var f:ulfrec;
-    fn:astr;
-    pl,rn:integer;
-    abort,next,lastarc,lastgif,isgif:boolean;
+var f:ulfrec;  { File directory entry }
+    fn:astr;  { File name }
+    pl,rn:integer;  { File record position or block count, Record number }
+    abort,next,lastarc,lastgif,isgif:boolean;  { Cancellation requested, Skip to the next entry, Lastarc flag, Lastgif flag, GIF image detected }
 begin
    nl;
    fn:='';

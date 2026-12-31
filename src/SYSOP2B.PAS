@@ -1,3 +1,4 @@
+{ Modem and operating schedule settings. }
 {$A+,B+,D-,E+,F+,I+,L+,N-,O+,R-,S-,V-}
 { main configuration }
 unit sysop2b;
@@ -13,17 +14,20 @@ procedure pofile;
 
 implementation
 
+{ Check the selected configuration option. }
 function wantit(s : string):boolean;
 begin
    changeableMci := s;
    wantit:=pynq('|NL'+strings^.areyousure,true);
 end;
 
+{ Handle an unchanged setting. }
 procedure noch;
 begin
   print('No change.');
 end;
 
+{ Format the configured hours. }
 function phours(s:astr; lotime,hitime:integer):astr;
 begin
   if (lotime<>hitime) then
@@ -33,6 +37,7 @@ begin
     phours:=s;
 end;
 
+{ Read the start and end times. }
 procedure gettimerange(s:astr; var st1,st2:integer);
 var t1,t2,t1h,t1m,t2h,t2m:integer;
 begin
@@ -67,12 +72,13 @@ begin
    end;
 end;
 
+{ Edit system paths and operating hours. }
 procedure pofile;
 var s   : str80;
     i   : integer;
     c   : char;
     barg,
-    done: boolean;
+    done: boolean;  { Loop exit flag }
 begin
   done:=FALSE;
   repeat

@@ -1,3 +1,4 @@
+{ Message composition and editing. }
 {$A+,B+,F+,I+,L+,O+,S-,R-,V-}
 unit mail1;
 
@@ -840,29 +841,31 @@ begin
 end;}
 
 
+{ Edit message text in full-screen mode. }
 function fsemsg(pub,uti:boolean; ftit:string; var mixr:msgindexrec;
                var mheader:mheaderrec):boolean;
 var
-    oldpause,gotit,temp1,temp2,ansmsg:boolean;
-    tempmsg,ansfile:text;
-    ansline:string;
+    oldpause,gotit,temp1,temp2,ansmsg:boolean;  { Saved pause, Gotit flag, Ansmsg flag }
+    tempmsg,ansfile:text;  { Working text stream }
+    ansline:string;  { Response line }
     an:anontyp;
-    mftit,fto,spc,s,s1,s2:string;
-    tmpy,topy,curx,cury,t,maxli,lc,ii,i,j,k,quoteli:integer;
+    mftit,fto,spc,s,s1,s2:string;  { Mftit text, File recipient }
+    tmpy,topy,curx,cury,t,maxli,lc,ii,i,j,k,quoteli:integer;  { Topy value, Cursor position, Maximum lines, Line selected for quoting }
     c,c1:char;
-    badnum,cantabort,saveline,goquote,exited,save,abortit,abort,next,ptl1,ufo:boolean;
-    inmsgfile:text;
+    badnum,cantabort,saveline,goquote,exited,save,abortit,abort,next,ptl1,ufo:boolean;  { Loop control, cancellation and selection state }
+    inmsgfile:text;  { Working text stream }
     inserton,
-    cmdsoff:boolean;
-    lastline:string;
-    msginfo:^message;
+    cmdsoff:boolean;  { Commands disabled }
+    lastline:string;  { Final line number }
+    msginfo:^message;  { Pointer to msginfo }
 
+   { Collect the message title. }
    procedure dotitle;
-   var u:userrec;
-       sr:smalrec;
+   var u:userrec;  { Caller account }
+       sr:smalrec;  { Short account entry }
        s,s1:astr;
-       i,j,tl:integer;
-       aa,aa1,ufo,sfo:boolean;
+       i,j,tl:integer;  { Field being edited }
+       aa,aa1,ufo,sfo:boolean;  { User file was open, Short record file was open }
    begin
       tl:=60;
       s1:='';
@@ -943,6 +946,7 @@ var
       ptl1:=FALSE;
    end;
 
+   { Obtain the message origin line. }
    function getorigin:string;
    var s:astr;
    begin
@@ -953,15 +957,17 @@ var
       getorigin:=s;
    end;
 
+   { Save the composed message. }
    procedure saveit;
-   var t:text;
+   var t:text;  { Working text stream }
        i,
        j,
        qcolor,
-       tcolor:integer;
+       tcolor:integer;  { Text attribute }
        c:char;
        s:astr;
 
+      { Read a network address. }
       function getaddr(zone,net,node,point:integer):string;
       begin
          getaddr:=cstr(zone)+':'+cstr(net)+'/'+cstr(node)+'.'+cstr(point)+')';
@@ -1026,8 +1032,9 @@ var
       end;
    end;
 
+   { Ask for confirmation. }
    procedure readytogo;
-   var f:text;
+   var f:text;  { Input text stream }
    begin
       if (exist('msgtmp')) then begin
          assign(f,'msgtmp');

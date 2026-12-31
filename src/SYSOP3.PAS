@@ -1,3 +1,4 @@
+{ Sysop account editing and access flags. }
 (* Piece of Crap User Editor *)
 {$A+,B+,F+,I+,L+,O+,R-,S-,V-,P-}
 unit sysop3;
@@ -19,9 +20,10 @@ implementation
 uses
    mail0,    menus,    misc3,    misc4,    misc5,    cuser;
 
+{ Remove mail belonging to the account. }
 procedure killusermail(usern : word);
-var pinfo:pinforec;
-    mixr:msgindexrec;
+var pinfo:pinforec;  { Reader position data }
+    mixr:msgindexrec;  { Message index entry }
     i,j:longint;
     s : string;
 begin
@@ -36,11 +38,12 @@ begin
 end;
 
 
+{ Remove a caller account. }
 Procedure NukeUser(uname : string; unum : word);
-var U : UserRec;
-    NuvFile : File Of NuvRec;
-    ThisNuv : NuvRec;
-    found : boolean;
+var U : UserRec;  { Caller account }
+    NuvFile : File Of NuvRec;  { File of nuv records }
+    ThisNuv : NuvRec;  { New user ballot }
+    found : boolean;  { Match located }
 begin
    dsr(uname);
    assign(nuvfile,status^.gfilepath+'nuv.dat');
@@ -67,23 +70,25 @@ begin
    if (thisnuv.commentptr<>0) then deletecomments(thisnuv.commentptr);
 end;
 
+{ Run the pull-down user editor. }
 Procedure PullEdit;
-Var List     : Array[1..255] of ^String;
+Var List     : Array[1..255] of ^String;  { List table }
     Cont     ,
     NumUsers ,
     sp       ,
     First    ,
     scp      ,
     page     ,
-    cur      : word;
+    cur      : word;  { Current selection }
     C        : Char;
     s        : str80;
     C2       : byte;
-    wind     : windowrec;
-    go       : Boolean;
+    wind     : windowrec;  { Saved text window }
+    go       : Boolean;  { Continue processing }
 
+{ List matching accounts. }
 Procedure ShowUsers;
-var u:userrec;
+var u:userrec;  { Caller account }
     s:astr;
     i:integer;
 begin
@@ -190,11 +195,13 @@ end;
     for scp := 1 to numusers-1 do dispose(list[scp]);
 end;
 
+{ Edit caller records. }
 procedure uedit1;
 begin
   uedit(usernum);
 end;
 
+{ List restricted account functions. }
 procedure restric_list;
 begin
    sprint('|NLRestrictions:|NL');
@@ -209,6 +216,7 @@ begin
    nl;
 end;
 
+{ Display special account flags. }
 function spflags(u:userrec):astr;
 var r:uflags;
     s:astr;
@@ -224,6 +232,7 @@ begin
    spflags:=s;
 end;
 
+{ Remove the displayed user entry. }
 procedure unwrite(n : integer; x, y : byte);
 begin
    goxy(x,y);
@@ -234,6 +243,7 @@ begin
    end;
 end;
 
+{ Write the user entry. }
 procedure uwrite(s : string; x, y, max : byte);
 var str : string;
 begin
@@ -241,6 +251,7 @@ begin
    prompt(s+expand(' ',max-length(s)));
 end;
 
+{ Display the account editor. }
 procedure showuiScr;
 begin
    cls;
@@ -284,6 +295,7 @@ begin
           '   |U3[|U1{|U3]|U0 Search Backwards  |U3[|U1}|U3]|U0 Search Forwards');
    sprint('|U9컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴컴');
 end;
+{ Display the selected account. }
 procedure showuserinfo(typ,usern:integer; user1:userrec);
 var i:integer;
     c:char;
@@ -334,6 +346,7 @@ begin
 end;
 
 
+{ Edit caller records. }
 procedure uedit(usern:integer);
 type f_statusflagsrec=(fs_deleted,fs_trapping,fs_chatbuffer,
                        fs_lockedout,fs_alert,fs_slogging);
@@ -357,20 +370,22 @@ const autolist:boolean=TRUE;
       f_postratio1:word=0; f_postratio2:word=65535;
       f_dlkratio1:word=0; f_dlkratio2:word=65535;
       f_dlratio1:word=0; f_dlratio2:word=65535;
-var user,user1:userrec;
+var user,user1:userrec;  { Caller account }
     r:uflags;
-    f:file;
+    f:file;  { Working binary file }
     ii,isn,s:astr;
-    i,i1,x,oldusern:integer;
+    i,i1,x,oldusern:integer;  { Saved usern }
     byt:byte;
     c:char;
-    bb,save,save1,abort,next,redraw:boolean;
+    bb,save,save1,abort,next,redraw:boolean;  { Keep changes, Saved 1, Cancellation requested, Skip to the next entry, Refresh required }
 
+  { Format a user name. }
   function unam:astr;
   begin
     unam:=caps(user.name)+' #'+cstr(usern);
   end;
 
+  { Select an account search mode. }
   function searchtype(i:integer):string;
   var s:string;
   begin
@@ -387,8 +402,9 @@ var user,user1:userrec;
     searchtype:=s;
   end;
 
+  { Locate a search field. }
   function find_fs:string;
-  var fsf:f_statusflagsrec;
+  var fsf:f_statusflagsrec;  { File status bits }
       s:string;
   begin
     s:='';
@@ -406,12 +422,13 @@ var user,user1:userrec;
     find_fs:=s;
   end;
 
+  { Print the current search option. }
   procedure pcuropt;
   var r:uflags;
       s:string;
       i:integer;
       c:char;
-      abort,next:boolean;
+      abort,next:boolean;  { Cancellation requested, Skip to the next entry }
   begin
     nl; cls;
     sprint(#3#5+'< Search limiting options >');
@@ -461,12 +478,14 @@ var user,user1:userrec;
     nl;
   end;
 
+  { Test whether an account matches. }
   function okusr(x:integer):boolean;
-  var fsf:f_statusflagsrec;
-      u:userrec;
+  var fsf:f_statusflagsrec;  { File status bits }
+      u:userrec;  { Caller account }
       i,j:longint;
-      ok:boolean;
+      ok:boolean;  { Operation succeeded }
 
+    { Report an unsuccessful search. }
     function nofindit(s:string):boolean;
     begin
       nofindit:=(pos(strAllCaps(f_gentext),strAllCaps(s))=0);
@@ -528,8 +547,9 @@ var user,user1:userrec;
     okusr:=ok;
   end;
 
+  { Search for matching records. }
   procedure search(i:integer);
-  var u:userrec;
+  var u:userrec;  { Caller account }
       n:integer;
       c:char;
   begin
@@ -541,6 +561,7 @@ var user,user1:userrec;
     until ((okusr(usern)) or (usern=n));
   end;
 
+  { Reset search criteria. }
   procedure clear_f;
   var i:integer;
   begin
@@ -556,13 +577,15 @@ var user,user1:userrec;
     f_dlratio1:=0; f_dlratio2:=65535;
   end;
 
+  { Select a search option. }
   procedure stopt;
-  var fsf:f_statusflagsrec;
-      i,usercount:integer;
-      c,ch:char;
-      done:boolean;
+  var fsf:f_statusflagsrec;  { File status bits }
+      i,usercount:integer;  { Number of accounts }
+      c,ch:char;  { Input character }
+      done:boolean;  { Loop exit flag }
       s:astr;
 
+    { Edit a byte field. }
     procedure chbyte(var x:integer);
     var s:astr;
         i:integer;
@@ -572,6 +595,7 @@ var user,user1:userrec;
       if ((i>=0) and (i<=255)) then x:=i;
     end;
 
+    { Edit a word field. }
     procedure chword(var x:word);
     var s:astr;
         w:word;
@@ -583,6 +607,7 @@ var user,user1:userrec;
       end;
     end;
 
+    { Read a numeric range. }
     procedure inp_range(var w1,w2:word; r1,r2:word);
     begin
       print('Range: '+cstr(r1)+'..'+cstr(r2));
@@ -590,6 +615,7 @@ var user,user1:userrec;
       common.prompt('Upper limit ['+cstr(w2)+'] : '); chword(w2);
     end;
 
+    { Read access criteria. }
     function get_f_ac:string;
     var r:uflags;
         s:string;
@@ -763,6 +789,7 @@ var user,user1:userrec;
   end;
   }
 
+  { Remove a caller account. }
   procedure delusr;
   var i:integer;
   begin
@@ -775,6 +802,7 @@ var user,user1:userrec;
     end;
   end;
 
+  { Rename the caller account. }
   procedure renusr;
   begin
     if (user.deleted) then print('Can''t rename deleted users.')
@@ -788,8 +816,9 @@ var user,user1:userrec;
     end;
   end;
 
+  { Change account flags. }
   procedure chhflags;
-  var done:boolean;
+  var done:boolean;  { Loop exit flag }
       c:char;
   begin
     nl;
@@ -813,6 +842,7 @@ var user,user1:userrec;
     save:=TRUE;
   end;
 
+  { Change the security level. }
   procedure chhsl;
   begin
     common.prompt('Enter new SL: '); ini(byt);
@@ -830,6 +860,7 @@ var user,user1:userrec;
     end;
   end;
 
+  { Change the download security level. }
   procedure chhdsl;
   begin
     common.prompt('Enter new DSL: '); ini(byt);
@@ -847,12 +878,13 @@ var user,user1:userrec;
     end;
   end;
 
+  { Update matching account records. }
   procedure chrecords(beg:byte);
   var onn:byte;
-      done:boolean;
+      done:boolean;  { Loop exit flag }
       c:char;
       i:integer;
-      lng:longint;
+      lng:longint;  { Data length }
   begin
     onn:=beg;
     done:=FALSE;
@@ -913,11 +945,13 @@ var user,user1:userrec;
       until (done) or (hangup);
   end;
 
+  { Format a switch as on or off. }
   function onoff(b:boolean; s1,s2:astr):astr;
   begin
     if b then onoff:=s1 else onoff:=s2;
   end;
 
+  { Format command choices for display. }
   procedure lcmds3(len,c:byte; c1,c2,c3:astr);
   var s:astr;
   begin

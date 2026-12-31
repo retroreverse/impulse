@@ -1,3 +1,4 @@
+{ Message files, headers and read pointers. }
 {$A+,B+,F+,I+,L+,O+,R-,S-,V-}
 unit mail0;
 
@@ -13,16 +14,16 @@ const
 
 type
   pinforec=record
-    xbrdfnopen:string[160];
-    xbread,xmintabloaded:longint;
-    xopen:boolean;
+    xbrdfnopen:string[160];  { Open board file name }
+    xbread,xmintabloaded:longint;  { Loaded message board number, Message table loaded }
+    xopen:boolean;  { File open state }
   end;
 
 var
   brdfnopen:string;           { what *.BRD filename is open }
-  lastmheader:mheaderrec;
-  wasyourmsg:boolean;
-  lastfrom:integer;
+  lastmheader:mheaderrec;  { Message header }
+  wasyourmsg:boolean;  { Message addressed to caller }
+  lastfrom:integer;  { Previous sender }
 
 
 procedure blockwritestr2(var f:file; s:string);
@@ -50,6 +51,7 @@ function rmail(x:integer):string;   { bread must = -1 }
 
 implementation
 
+{ Write a string as a data block. }
 procedure blockwritestr2(var f:file; s:string);
 var bb:byte;
 begin
@@ -59,6 +61,7 @@ begin
    blockwrite(f,s[1],ord(s[0]));
 end;
 
+{ Read a string from a data block. }
 procedure blockreadstr2(var f:file; var s:string);
 begin
    {$I-}
@@ -69,19 +72,22 @@ begin
    {$I+}
 end;
 
+{ Resolve a message index number. }
 function getmixnum(x:word):word;
 begin
    getmixnum:=x mod 100;
 end;
 
+{ Locate the message table. }
 function getmintab(x:word):word;
 begin
    getmintab:=x div 100;
 end;
 
+{ Read the message table. }
 procedure loadmintab(x:word);
-var lng:longint;
-    numread:word;
+var lng:longint;  { Data length }
+    numread:word;  { Bytes or records read }
     i,j:integer;
 begin
    lng:=x*100;   (* stupid *#@$(@($#*($ TP typecasting... *)
@@ -110,6 +116,7 @@ begin
    mintabloaded:=x;
 end;
 
+{ Load missing message data. }
 procedure ensureloaded(x:word);
 var i:word;
 begin
@@ -117,17 +124,20 @@ begin
    if (i<>mintabloaded) then loadmintab(i);
 end;
 
+{ Read a message header from disk. }
 procedure loadmhead1(var brdf:file; x:word; var mhead:mheaderrec);
 begin
    blockread(brdf,mhead,sizeof(mheaderrec));
 end;
 
 { caller must postition to correct place in brdf .... }
+{ Write a message header to disk. }
 procedure savemhead1(var brdf:file; mhead:mheaderrec);
 begin
    blockwrite(brdf,mhead,sizeof(mheaderrec));
 end;
 
+{ Load the selected message header. }
 procedure loadmhead(x:word; var mhead:mheaderrec);
 begin
    ensureloaded(x);
@@ -135,11 +145,13 @@ begin
    loadmhead1(brdf,x,mhead);
 end;
 
+{ Store changes to the message header. }
 procedure savemhead(mhead:mheaderrec);
 begin
    savemhead1(brdf,mhead);
 end;
 
+{ Write the message index. }
 procedure savemix(mixr:msgindexrec; x:word);
 begin
    loadmintab(getmintab(x));
@@ -148,8 +160,9 @@ begin
    loadmintab(getmintab(x));
 end;
 
+{ Create an index entry. }
 procedure newmix(mixr:msgindexrec);
-var lng:longint;
+var lng:longint;  { Data length }
     i,j:integer;
 begin
    if ((getmixnum(himsg+1)=0) and (himsg>-1)) then begin
@@ -171,11 +184,12 @@ begin
    savemix(mixr,himsg);
 end;
 
+{ Display the message body. }
 procedure outmessagetext(fn:string; var mhead:mheaderrec; eraseit:boolean);
-var t:text;
-    f:file;
+var t:text;  { Input text stream }
+    f:file;  { Working binary file }
     s:string;
-    lng:longint;
+    lng:longint;  { Data length }
 begin
    assign(t,fn);
    {$I-} reset(t); {$I+}
@@ -192,10 +206,11 @@ begin
    if (eraseit) then erase(t);
 end;
 
+{ Find the highest message number. }
 procedure findhimsg;
-var mixr:msgindexrec;
-    lng:longint;
-    numread:word;
+var mixr:msgindexrec;  { Message index entry }
+    lng:longint;  { Data length }
+    numread:word;  { Bytes or records read }
 begin
    himintab:=(filesize(mixf)-1) div 100;
    himsg:=himintab*100-1;
@@ -207,11 +222,12 @@ begin
    until (lng=himsg);
 end;
 
+{ Open the message area. }
 procedure initbrd(x:integer);    { x=-1 = e-mail }
-var mixr:msgindexrec;
-    fn:string;
-    lng:longint;
-    numread:word;
+var mixr:msgindexrec;  { Message index entry }
+    fn:string;  { File name }
+    lng:longint;  { Data length }
+    numread:word;  { Bytes or records read }
     i,j:integer;
 begin
    closebrd;
@@ -249,6 +265,7 @@ begin
    gotlastmheader:=FALSE;
 end;
 
+{ Close the message area. }
 procedure closebrd;
 begin
    if (_brd_opened) then begin
@@ -262,18 +279,21 @@ end;
 { this routine will find the user that user n is forwarding their mail to.
   it will also check to get around "circular forwarding", such as:
   5 -> 10 -> 15 -> 5 ... }
+{ Forward the selected letter. }
 function forwardm(n:integer):integer;
 var chk:array[1..1250] of byte;   { 1250 * 8 = 10000 users max }
-    cur:integer;
-    u:userrec;
-    done:boolean;
+    cur:integer;  { Current selection }
+    u:userrec;  { Caller account }
+    done:boolean;  { Loop exit flag }
 
+   { Check message validation. }
    function chkval(i:integer):boolean;
    begin
       dec(i);
       chkval:=((chk[i div 8] and (1 shl (i mod 8)))<>0);
    end;
 
+   { Test message settings. }
    procedure chkset(i:integer);
    var bb,bc:byte;
    begin
@@ -320,6 +340,7 @@ end;
   3: user is deleted
   4: can't send mail to yourself! <idiot!>
 }
+{ Check for additional mail. }
 function moremail(u:userrec; un,what:word):boolean;
 begin
    moremail:=TRUE;
@@ -332,6 +353,7 @@ begin
   end;
 end;
 
+{ Store pointer information. }
 procedure savepinfo(var x:pinforec);
 begin
    with x do begin
@@ -343,6 +365,7 @@ begin
    end;
 end;
 
+{ Read pointer information. }
 procedure loadpinfo(x:pinforec);
 begin
    closebrd;
@@ -356,8 +379,9 @@ begin
 end;
 
 { toggles "existance" flag.  If normal, deletes it -- otherwise, undeletes }
+{ Delete a letter. }
 procedure delmail(x:integer);
-var mixr:msgindexrec;
+var mixr:msgindexrec;  { Message index entry }
 begin
    ensureloaded(x);
    mixr:=mintab[getmixnum(x)];
@@ -367,11 +391,12 @@ begin
    ensureloaded(x);
 end;
 
+{ Read a letter. }
 function rmail(x:integer):string;  { bread must = -1 }
-var u:userrec;
-    mheader:mheaderrec;
+var u:userrec;  { Caller account }
+    mheader:mheaderrec;  { Message header }
     i:integer;
-    ufo:boolean;
+    ufo:boolean;  { User file was open }
 begin
    loadmhead(x,mheader);
    with mheader do begin

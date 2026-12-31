@@ -1,3 +1,4 @@
+{ Modem and operating schedule settings. }
 (*Modem Configuration*)
 {$A+,B+,D-,E+,F+,I+,L+,N-,O+,R-,S-,V-}
 unit sysop2a;
@@ -12,12 +13,14 @@ procedure pomodem;
 
 implementation
 
+{ Check the selected configuration option. }
 function wantit(str : string):boolean;
 begin
    changeablemci := str;
    wantit:=pynq('NL'+strings^.areyousure,true);
 end;
 
+{ Display a modem command string. }
 function showmodemstring(s:astr):astr;
 var o:astr;
     i:integer;
@@ -32,21 +35,24 @@ begin
    showmodemstring:=o;
 end;
 
+{ Select FOSSIL driver use. }
 function usefoss:astr;
 begin
    if status^.fossil then useFoss := 'FOSSIL v7'
    else useFoss := 'Internal';
 end;
 
+{ Configure hardware handshaking. }
 function hardhand:astr;
 begin
    if (modemR.hardware) then hardHand := 'ON'
    else hardHand := 'OFF';
 end;
 
+{ Edit a modem command. }
 procedure newmodemstring(var vs:astr; what:astr; len:integer);
 var i:integer;
-    changed:boolean;
+    changed:boolean;  { Unsaved edits }
 begin
    print('Current modem '+what+' string: "'+showmodemstring(vs)+'"');
    nl;
@@ -69,11 +75,12 @@ begin
    else print('No Change');
 end;
 
+{ Edit modem commands and connection settings. }
 procedure pomodem;
-var modemrf:file of modemrec;
-    c1,cc:integer;
-    c,ccc:char;
-    done:boolean;
+var modemrf:file of modemrec;  { File of modem records }
+    c1,cc:integer;  { Command character }
+    c,ccc:char;  { Key selection }
+    done:boolean;  { Loop exit flag }
 begin
    done:=FALSE;
    repeat

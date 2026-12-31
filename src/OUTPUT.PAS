@@ -1,3 +1,4 @@
+{ Formatted output and MCI expansion. }
 {$A+,B+,F+,I+,L-,O+,R-,S-,V-}
 unit output;
 interface
@@ -12,11 +13,12 @@ uses
    strProc,  dos;
 
 
+{ Expand MCI codes during output. }
 procedure oPrintMci(str : string);
 var
    x: integer;
-   pub:boolean;
-   xpoint, ypoint : byte;
+   pub:boolean;  { Argument to aonoff }
+   xpoint, ypoint : byte;  { Xpoint value, Screen row }
    tmp : string[2];
    i : integer;
    c,
@@ -237,6 +239,7 @@ begin
  end;
 end;
 
+{ Write text to the terminal. }
 procedure oPrint(str : string);
 var
    x: integer;
@@ -297,11 +300,13 @@ begin
  end;
 end;
 
+{ Output a line of text. }
 procedure oPrintLn(str : string);
 begin
   oPrint(str+^M^J);
 end;
 
+{ Expand MCI codes during output. }
 procedure oPrintMciLn(str : string);
 begin
   oPrintMciLn(str+^M^J);

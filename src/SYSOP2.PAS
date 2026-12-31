@@ -1,3 +1,4 @@
+{ System configuration menu. }
 {$A+,B+,E+,F+,I+,L+,N-,O+,R-,S-,V-}
 unit sysop2;
 
@@ -15,16 +16,18 @@ implementation
 const
   maxOpts=18; {how many options are there?}
 
+{ Present the pull-down configuration menu. }
 procedure pullconfig;
 
 type typeOption = array[1..maxOpts] of string[27];
 
-Var OptionList : ^typeOption;
-    Current    : Byte;
+Var OptionList : ^typeOption;  { Pointer to option list }
+    Current    : Byte;  { Current selection }
     X          ,
     Y          : Byte;
     C          : Char;
-    Done       : Boolean;
+    Done       : Boolean;  { Loop exit flag }
+{ Paint the initial menu. }
 Procedure DrawFirst;
 var i:byte;
 Begin

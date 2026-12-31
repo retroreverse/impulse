@@ -1,3 +1,4 @@
+{ Menu and command editor. }
 { MENU EDITOR }
 {$A+,B+,F+,I+,L+,O+,R-,S-,V-}
 unit sysop7;
@@ -12,9 +13,10 @@ procedure menu_edit;
 
 implementation
 
-var menuchanged:boolean;
-    filv:file;
+var menuchanged:boolean;  { Unsaved edits }
+    filv:file;  { Working binary file }
 
+{ Load the menu definition. }
 function readin:boolean;                    (* read in the menu file curmenu *)
 begin
    noc:=0;
@@ -38,18 +40,20 @@ begin
    end;
 end;
 
+{ Edit menu definitions and commands. }
 procedure menu_edit;
 const showcmdtype:integer=0;
       menudata:boolean=FALSE;
-var nocsave,i,i1,i2,ii:integer;
+var nocsave,i,i1,i2,ii:integer;  { Saved command count }
     c:char;
-    abort:boolean;
-    s,scurmenu:astr;
+    abort:boolean;  { Cancellation requested }
+    s,scurmenu:astr;  { Saved menu selection }
 
+   { Create a menu file. }
    procedure makenewfile(fn:astr);                 (* make a new command list *)
-   var f:file;
-       m : menurec;
-       c : commandrec;
+   var f:file;  { Output binary file }
+       m : menurec;  { Block transfer data }
+       c : commandrec;  { Block transfer data }
    begin
       assign(f,fn);
       {$I-} rewrite(f,1); {$I+}
@@ -88,6 +92,7 @@ var nocsave,i,i1,i2,ii:integer;
       end;
    end;
 
+   { Initialize a menu command. }
    procedure newcmd(n:integer);                          { new command stuff }
    begin
       with cmdr[n] do begin
@@ -104,11 +109,13 @@ var nocsave,i,i1,i2,ii:integer;
       end;
    end;
 
+   { Move the selected menu entry. }
    procedure moveinto(i1,i2:integer);
    begin
       cmdr[i1]:=cmdr[i2];
    end;
 
+   { Show menu entries. }
    procedure mes;
    var i:integer;
    begin
@@ -119,6 +126,7 @@ var nocsave,i,i1,i2,ii:integer;
       sysoplog('* Saved menu file: '+scurmenu);
    end;
 
+   { Delete a menu entry. }
    procedure med;
    begin
       prompt('Delete menu file: ');
@@ -137,6 +145,7 @@ var nocsave,i,i1,i2,ii:integer;
       end;
    end;
 
+   { Insert a menu entry. }
    procedure mei;
    begin
       prompt('Insert menu file: ');
@@ -151,10 +160,11 @@ var nocsave,i,i1,i2,ii:integer;
       end;
    end;
 
+   { Copy a menu entry. }
    procedure mec;
    var str : string;
        ok,
-       noSpace : boolean;
+       noSpace : boolean;  { Insufficient space }
    begin
       prompt('Copy menu file from: ');
       input(s,8);
@@ -165,12 +175,14 @@ var nocsave,i,i1,i2,ii:integer;
       copyFile(ok,noSpace,false,s,str);
    end;
 
+   { Modify a menu entry. }
    procedure mem;
    var i,j,k:integer;
        c:char;
        b:byte;
        bb:boolean;
 
+      { Delete a command. }
       procedure memd(i:integer);                   (* delete command from list *)
       var x:integer;
       begin
@@ -180,6 +192,7 @@ var nocsave,i,i1,i2,ii:integer;
          end;
       end;
 
+      { Insert a command. }
       procedure memi(i:integer);             (* insert a command into the list *)
       var x:integer;
          s:astr;
@@ -191,6 +204,7 @@ var nocsave,i,i1,i2,ii:integer;
          end;
       end;
 
+      { Reposition a command. }
       procedure memp;
       var i,j,k:integer;
       begin
@@ -211,6 +225,7 @@ var nocsave,i,i1,i2,ii:integer;
          end;
       end;
 
+      { Show the flag letter or a dash. }
       function sfl(b:boolean; c:char):char;
       begin
          if (b) then sfl:=c

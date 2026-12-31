@@ -1,3 +1,4 @@
+{ Security level settings. }
 {$A+,B+,D-,E+,F+,I+,L+,N-,O+,R-,S-,V-}
 { system access settings }
 unit sysop2c;
@@ -12,6 +13,7 @@ procedure poslsettings;
 
 implementation
 
+{ Quote and pad a setting for display. }
 function qq(s:string):string;
 var ss:string[22];
 begin
@@ -20,10 +22,11 @@ begin
    qq:=ss;
 end;
 
+{ Edit security level limits. }
 procedure poslsettings;
 var s:acstring;
     c:char;
-    done:boolean;
+    done:boolean;  { Loop exit flag }
 begin
    done:=FALSE;
    repeat

@@ -1,3 +1,4 @@
+{ Sysop status display and serial port control. }
 {$A+,B+,F+,I+,L+,O+,R-,S-,V-}
 unit common2;
 
@@ -8,7 +9,7 @@ uses
   scrlbk,   tmpcom,   cmd,    strProc;
 
 Var
-  f2key:byte;
+  f2key:byte;  { F2 key action }
 
 procedure purgedir(s:astr);
 procedure showudstats;
@@ -36,10 +37,11 @@ uses
 
 
 
+{ Remove files from the working directory. }
 procedure purgedir(s:astr);                {* erase all non-dir files in dir *}
-var odir,odir2:astr;
-    dirinfo:searchrec;
-    f:file;
+var odir,odir2:astr;  { Original working directory, Argument to chdir }
+    dirinfo:searchrec;  { DOS directory search result }
+    f:file;  { Stream for fexpand }
     att:word;
 begin
    s:=fexpand(s);
@@ -58,6 +60,7 @@ begin
    chdir(odir);
 end;
 
+{ Draw the console menu. }
 Procedure TopMenu;
 Const
   menuchoice : Array [1..6] of common4.menurec =
@@ -69,11 +72,12 @@ Const
     (Text : ' Shell to OS      '; XPos: 1; YPos : 6; Key : '6'));
 Var
 	tmpx, tmpy : byte;
-  Wind, Wind2 : Windowrec;
-  Choice : Byte;
-	rcode : integer;
-  savwantout:boolean;
+  Wind, Wind2 : Windowrec;  { Saved text window }
+  Choice : Byte;  { Menu selection }
+	rcode : integer;  { Process exit status }
+  savwantout:boolean;  { Saved wantout }
 
+{ Start a Zmodem transfer. }
 Procedure SendZmodem;
 var s:String;
 Begin
@@ -141,6 +145,7 @@ begin
   buf:=^M;
 end;
 
+{ Show upload and download totals. }
 procedure showudstats;
 begin
   commandline('U/L: '+cstr(thisuser.uploads)+'/'+cstr(trunc(thisuser.uk))+'k'+
@@ -148,11 +153,12 @@ begin
            ' File Points:' +cstr(thisuser.filepoints));
 end;
 
+{ Process local sysop hotkeys. }
 procedure sysopKeys(c:char);
 var s:string[50];
     cz,i:integer;
-    cc:char;
-    b,savwantout:boolean;
+    cc:char;  { Command character }
+    b,savwantout:boolean;  { Saved wantout }
 
 begin
    case ord(c) of
@@ -404,8 +410,9 @@ begin
    else buf := buf+c;
 end;
 
+{ Save system statistics. }
 procedure savesystat;
-var systatf:file of systatrec;
+var systatf:file of systatrec;  { File of systat records }
 begin
    if (tempdirchanged) then status^.temppath:=oldtempdir;
    assign(systatf,start_dir+'\status.dat');
@@ -414,24 +421,28 @@ begin
    close(systatf);
 end;
 
+{ Set a user access flag. }
 procedure setacch(c:char; b:boolean; var u:userrec);
 begin
    if (b) then if (not (tacch(c) in u.ac)) then acch(c,u);
    if (not b) then if (tacch(c) in u.ac) then acch(c,u);
 end;
 
+{ Shut down the serial port handler. }
 procedure remove_port;
 begin
    if (not localioonly) then  com_deinstall;
 end;
 
+{ Initialize the communications port. }
 procedure openport(baud:longint);
 begin
    if (not localioonly) then com_set_speed(baud);
 end;
 
+{ Initialize the communications port. }
 procedure iport;
-var anyerrors:word;
+var anyerrors:word;  { Errors encountered }
 begin
    if (not localioonly) then begin
       if (com_installed) then com_deinstall;
@@ -440,11 +451,13 @@ begin
    end;
 end;
 
+{ Send one character to the port. }
 procedure sendcom1(c:char);
 begin
    if (not localioonly) then com_tx(c);
 end;
 
+{ Read one character from the port. }
 function recom1(var c:char):boolean;
 begin
    c:=#0;
@@ -458,6 +471,7 @@ begin
    end;
 end;
 
+{ Test terminal readiness. }
 procedure term_ready(ready_status:boolean);
 begin
    if (not localioonly) then
@@ -465,6 +479,7 @@ begin
       else com_lower_dtr;
 end;
 
+{ Determine the window height. }
 function getwindysize(wind:integer):integer;
 begin
    case wind of
@@ -474,6 +489,7 @@ begin
    end;
 end;
 
+{ Check the active user panel. }
 procedure inuserwindow;
 begin
    if (cwindowon) then
@@ -481,8 +497,9 @@ begin
       else window(1,1,80,25-getwindysize(status^.curwindow));
 end;
 
+{ Display the command line. }
 procedure commandline(s:string);
-var sx,sy,sz:byte;
+var sx,sy,sz:byte;  { Saved cursor position, Data length }
 begin
    {if (not useron) then exit;}
    sx:=wherex;
@@ -505,15 +522,17 @@ begin
    end;
 end;
 
+{ Erase a display line. }
 procedure clrline(y:integer);
 begin
   gotoxy(1,y);
   clrEol;
 end;
 
+{ Clear the status window. }
 procedure sclearwindow;
-var wind:windowrec;
-    i,windysize:integer;
+var wind:windowrec;  { Saved text window }
+    i,windysize:integer;  { Result of getwindysize }
     x,y,z:byte;
 begin
   if ((not cwindowon) or (not useron) or (not status^.windowon)) then exit;
@@ -537,10 +556,11 @@ begin
   cursoron(TRUE);
 end;
 
+{ Switch the active status window. }
 procedure schangewindow(needcreate:boolean; newwind:integer);
-var wind:windowrec;
-    i,j,k,windysize,z:integer;
-    sx,sy,sz:byte;
+var wind:windowrec;  { Saved text window }
+    i,j,k,windysize,z:integer;  { Result of getwindysize }
+    sx,sy,sz:byte;  { Saved cursor position, Data length }
 begin
   if (f2key <> 254) and (((not useron) and (not needcreate)) or (not status^.windowon)) then exit;
 
@@ -583,6 +603,7 @@ begin
   if (status^.curwindow in [1,2]) then topscr;
 end;
 
+{ Clear the activity log window. }
 procedure blankzlog(var zz:zlogrec);
 var i:integer;
 begin
@@ -594,19 +615,21 @@ begin
   end;
 end;
 
+{ Format a right-aligned text field. }
 function mrnn(i,l:integer):string;
 begin
    mrnn:=mrn(cstr(i),l);
 end;
 
+{ Refresh the top status panel. }
 procedure topscr;
-var zf:file of zlogrec;
+var zf:file of zlogrec;  { File of zlog records }
     zz:array[1..3] of zlogrec;
     s,spe:string;
-    i,j,k,windysize:integer;
-    sx,sy,sz:byte;
+    i,j,k,windysize:integer;  { Result of getwindysize }
+    sx,sy,sz:byte;  { Saved cursor position, Data length }
     c:char;
-    where:astr;
+    where:astr;  { Current location }
 begin
   if (f2key <> 254) and ((usernum=0) or (not cwindowon) or (not useron)) then exit;
   if spd=strings^.locallogin then begin
@@ -652,27 +675,28 @@ begin
   cursoron(TRUE);
 end;
 
+{ Refresh the console screen. }
 procedure showscr(fn:string);
-var f:file;
+var f:file;  { Input binary file }
     oaa,
     abort,
-    next : boolean;
+    next : boolean;  { Skip to the next entry }
     c2,
     c,
     k : char;
-    mciCount : byte;
+    mciCount : byte;  { Loop index }
     xpoint,
-    ypoint : byte;
+    ypoint : byte;  { Screen row }
     tmp:string[2];
     i:integer;
-    pub:boolean;
-    ansiBuf: ^ansiBufType;
+    pub:boolean;  { Argument to aonoff }
+    ansiBuf: ^ansiBufType;  { Block transfer data }
     sread,
-    tRead : longint;
-    code : byte;
-    read : integer;
+    tRead : longint;  { Read position }
+    code : byte;  { Result code }
+    read : integer;  { Block transfer data }
     x    : integer;
-    skip : boolean;
+    skip : boolean;  { Skip this entry }
 
 begin
    assign(f,fn);
@@ -926,6 +950,7 @@ begin
    dispose(ansiBuf);
 end;
 
+{ Display a text file to the caller. }
 procedure printf(fn:string);
 var i:byte;
     s:string;
@@ -943,6 +968,7 @@ begin
    else showscr(fn+'.ANS');
 end;
 
+{ Render the non-ANSI display. }
 procedure noansi(s:string);
 begin
    if (status^.displayansimsg) then begin

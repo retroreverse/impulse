@@ -1,3 +1,4 @@
+{ Node status, paging and chat. }
 {$A+,B+,E+,F+,I+,L+,N-,O+,R-,S-,V-}
 unit multinod;
 
@@ -19,6 +20,7 @@ procedure entermultichat;
 
 implementation
 
+{ Pad text to a fixed width. }
 function pad(topad:astr; len:integer):astr;
 var ps:astr;
 begin
@@ -28,10 +30,11 @@ begin
    pad:=ps;
 end;
 
+{ Select a node. }
 function choosenode:byte;
 var i:integer;
-    node:noderec;
-    gotvalnum:boolean;
+    node:noderec;  { Node status }
+    gotvalnum:boolean;  { Gotvalnum flag }
 begin
    assign(multinodef,status^.gFilePath+'nodes.dat');
    reset(multinodef);
@@ -61,6 +64,7 @@ begin
    close(multinodef);
 end;
 
+{ Create a node record. }
 procedure makenode(stat:byte);
 begin
    assign(multinodef,status^.gFilePath+'nodes.dat');
@@ -75,6 +79,7 @@ begin
    close(multinodef);
 end;
 
+{ Mark a node online. }
 procedure makenodeon(name:astr; num:integer);
 begin
    assign(multinodef,status^.gFilePath+'nodes.dat');
@@ -91,9 +96,10 @@ begin
    close(multinodef);
 end;
 
+{ Show active callers by node. }
 procedure whoson;
 var i:integer;
-    node:noderec;
+    node:noderec;  { Node status }
     s:astr;
 begin
    assign(multinodef,status^.gFilePath+'nodes.dat');
@@ -122,10 +128,11 @@ begin
    close(multinodef);
 end;
 
+{ Deliver a message to another node. }
 procedure sendnodemessage(node:byte; message:astr);
-var nmf:file of nodemessrec;
-    at:integer;
-    nm:nodemessrec;
+var nmf:file of nodemessrec;  { File of nodemess records }
+    at:integer;  { File position }
+    nm:nodemessrec;  { Node message }
 begin
    assign(nmf,status^.gFilePath+'nodemess.dat');
    {$I-} reset(nmf); {$I+}
@@ -156,9 +163,10 @@ begin
    close(nmf);
 end;
 
+{ Read queued node messages. }
 procedure readnodemessages;
-var nmf:file of nodemessrec;
-    nm:nodemessrec;
+var nmf:file of nodemessrec;  { File of nodemess records }
+    nm:nodemessrec;  { Node message }
 begin
    assign(nmf,status^.gFilePath+'nodemess.dat');
    {$I-} reset(nmf); {$I+}
@@ -178,20 +186,21 @@ begin
    end;
 end;
 
+{ Run the interactive chat loop. }
 procedure multichat(forum:byte);
-var forumf:file of forumrec;
-    jaf:file of byte;
-    ourfile,theirfile:text;
-    theirnames:array[1..25] of astr;
-    theirflags:array[1..25] of boolean;
-    theirat:array[1..25] of longint;
-    theirnodes:array[1..25] of integer;
-    jafat:longint;
-    numtheir,i,i1,good,jafr,sp:byte;
-    ourforum,theirforum:forumrec;
-    said,leftover,garb:astr;
-    done,donesaid:boolean;
-    fdt,sdt:ldatetimerec;
+var forumf:file of forumrec;  { File of forum records }
+    jaf:file of byte;  { File of byte records }
+    ourfile,theirfile:text;  { Output text stream, Input text stream }
+    theirnames:array[1..25] of astr;  { Chat participant data }
+    theirflags:array[1..25] of boolean;  { Chat participant data }
+    theirat:array[1..25] of longint;  { Chat participant data }
+    theirnodes:array[1..25] of integer;  { Chat participant data }
+    jafat:longint;  { File length }
+    numtheir,i,i1,good,jafr,sp:byte;  { Numtheir value, File position, Jafr value, One-line messages }
+    ourforum,theirforum:forumrec;  { Record for ourforum, Record for theirforum }
+    said,leftover,garb:astr;  { Said text, Leftover text, Garb text }
+    done,donesaid:boolean;  { Loop exit flag, Donesaid flag }
+    fdt,sdt:ldatetimerec;  { Calendar and clock fields }
     c:char;
 begin
    cls;
@@ -425,6 +434,7 @@ begin
   sprint(#3#4+'þ '+#3#1+'Forum abandoned');
 end;
 
+{ Store the node status. }
 procedure savenode;
 begin
    reset(multinodef);
@@ -437,9 +447,10 @@ begin
    close(multinodef);
 end;
 
+{ Compose a node message. }
 procedure enternodemessage;
-var node,i:integer;
-    mess:astr;
+var node,i:integer;  { Node number }
+    mess:astr;  { Field being edited }
 begin
    if (thisuser.sl=255) AND (pYnQ('Send message to all nodes?',false)) then node:=1001
    else node:=choosenode;
@@ -458,6 +469,7 @@ begin
    end;
 end;
 
+{ Enter multi-node chat. }
 procedure entermultichat;
 var i:integer;
 begin

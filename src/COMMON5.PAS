@@ -1,3 +1,4 @@
+{ Access checks and prompt formatting. }
 {$A+,B+,F+,I+,L-,O+,R-,S-,V-}
 Unit Common5;
 
@@ -32,6 +33,7 @@ Implementation
 Uses AnsiDrv,  Crt,   Dos,  Common, Common1, common2, common3, common4,
      tmpcom, scrlbk, myio,exec;
 
+{ Expand embedded display codes. }
 function expand(s:string; len : byte) : string;
 var i : byte;
     str : string;
@@ -41,6 +43,7 @@ begin
    expand := str;
 end;
 
+{ Check for a disconnected caller. }
 procedure checkhangup;
 begin
    if (not com_carrier) then
@@ -51,6 +54,7 @@ begin
 end;
 
 
+{ Check message sysop privileges. }
 function mso:boolean;
 var i:byte;
     b:boolean;
@@ -61,23 +65,27 @@ begin
    mso := ((cso) or (aacs(status^.msop)) or (b));
 end;
 
+{ Check file sysop privileges. }
 function fso:boolean;
 begin
    fso := ((cso) or (aacs(status^.fsop)));
 end;
 
+{ Check co-sysop privileges. }
 function cso:boolean;
 begin
    cso:=((so) or (aacs(status^.csop)));
 end;
 
+{ Check the caller's sysop access. }
 function so:boolean;
 begin
   so:=(aacs(status^.sop));
 end;
 
+{ Read the session timer. }
 function timer:real;
-var r:registers;
+var r:registers;  { DOS or BIOS register block }
     h,m,s,t:real;
 begin
    r.ax:=44*256;
@@ -86,11 +94,12 @@ begin
    timer:=h*3600+m*60+s+t/100;
 end;
 
+{ Run a command through the DOS shell. }
 procedure shelldos(bat:boolean; cl:string; var rcode:integer);
-var t:text;
-    anyerrors:word;
-    speed:integer;
-    wind:windowrec;
+var t:text;  { Output text stream }
+    anyerrors:word;  { Errors encountered }
+    speed:integer;  { Connection rate }
+    wind:windowrec;  { Saved text window }
 begin
   {$I-}
   nosound;
@@ -124,6 +133,7 @@ begin
 end;
 
 
+{ Position the cursor. }
 Procedure GoXY(X,Y:integer);
 begin
    if (spd<>strings^.locallogin) then pr1(#27+'['+cstr(y)+';'+cstr(x)+'H');
@@ -131,16 +141,18 @@ begin
    pap:=0;
 end;
 
+{ Write the screen header. }
 procedure writehdr(s:string);
 begin
    hdrstr:=s;
    printf('hdr');
 end;
 
+{ Select a prompt. }
 procedure choosaprompt;
 var c : char;
     finished,
-    done : boolean;
+    done : boolean;  { Loop exit flag }
 begin
    finished:=false;
    repeat
@@ -199,8 +211,9 @@ begin
 end;
 
 
+{ Measure visible text without formatting codes. }
 function lenn(s:string):integer;
-var i,len:integer;
+var i,len:integer;  { Data length }
 begin
    len:=length(s);
    i:=1;
@@ -214,6 +227,7 @@ begin
    lenn:=len;
 end;
 
+{ Format a left-aligned text field. }
 function mlnnomci(s:string; l:integer):string;
 begin
    while (length(s)<l) do s:=s+' ';
@@ -224,6 +238,7 @@ begin
    mlnnomci:=s;
 end;
 
+{ Format a left-aligned text field. }
 function mlnmci(s:string; l:integer):string;
 begin
   while (pipeLen(s)<l) do s:=s+' ';
@@ -232,6 +247,7 @@ begin
   mlnmci:=s;
 end;
 
+{ Format a left-aligned text field. }
 function mln(s:string; l:integer):string;
 begin
    while (lenn(s)<l) do s:=s+' ';
@@ -242,6 +258,7 @@ begin
    mln:=s;
 end;
 
+{ Format a right-aligned text field. }
 function mrn(s:string; l:integer):string;
 begin
   while lenn(s)<l do s:=' '+s;
@@ -249,11 +266,13 @@ begin
   mrn:=s;
 end;
 
+{ Format a number to the requested width. }
 function mn(i,l:longint):string;
 begin
    mn:=mln(cstr(i),l);
 end;
 
+{ Check DOS ANSI support. }
 procedure dosansi(c:char);
 begin
   cansi(c);
@@ -275,6 +294,7 @@ end;
      myscrolly:=wherey;
      end;
    *)
+{ Write a colored prompt. }
 procedure lpromptc(c:char);
 var ss:string;
     bb:byte;
@@ -313,6 +333,7 @@ begin
       else cansi(c);
 end;
 
+{ Convert text to lowercase. }
 function lowcase(s:string):string;
 var i:integer;
 begin
@@ -321,6 +342,7 @@ begin
   lowcase:=s;
 end;
 
+{ Read a key from the permitted set. }
 procedure onek(var c:char; ch:string);
 var s:string;
 begin
@@ -348,6 +370,7 @@ begin
    onekda:=TRUE;
    c:=upcase(c);
 end;
+{ Delay for the requested interval. }
 procedure cDelay(ms : Word); Assembler;
 asm
    mov ax, 1000;

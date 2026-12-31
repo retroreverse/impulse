@@ -1,3 +1,4 @@
+{ SAUCE metadata for artwork. }
 UNIT ASMSAUCE;
 
 INTERFACE
@@ -46,20 +47,20 @@ TYPE  SAUCERec = RECORD                { ÚÄÄ Implemented in Version ?        }
                    TInfo3   : Word;    { 00   /                              }
                    TInfo4   : Word;    { 00  /                               }
                    Comments : Byte;    { 00  Number of Comment lines      *1*}
-                   Filler   : Array[1..23] of Char;
+                   Filler   : Array[1..23] of Char;  { Reserved space }
                  END;
       CMTRec   = Char64;
       CMTBlock = RECORD
-                   ID       : Char5;
-                   Comment  : Array[1..MaxCMT] of CMTRec;
+                   ID       : Char5;  { Format identifier }
+                   Comment  : Array[1..MaxCMT] of CMTRec;  { Additional information }
                  END;
 
 CONST SAUCE_SIZ= Sizeof(SAUCEREC);
       CMTR_SIZ = Sizeof(CMTRec);
       CMTB_SIZ = Sizeof(CMTBlock);
 
-VAR   SAUCE    : SAUCERec;
-      CMT      : CMTBlock;
+VAR   SAUCE    : SAUCERec;  { Record for sauce }
+      CMT      : CMTBlock;  { SAUCE comment block }
 
 
 PROCEDURE ClearSAUCE;
@@ -68,6 +69,7 @@ FUNCTION GetSAUCE(FileName : String) : BOOLEAN;
 
 IMPLEMENTATION
 
+{ Reset SAUCE metadata. }
 PROCEDURE ClearSAUCE;
 BEGIN
   FillChar(SAUCE,sizeof(SAUCE),#0);
@@ -75,13 +77,14 @@ BEGIN
 END;
 
 
-VAR Name0 : Array [0..80] of CHAR;
+VAR Name0 : Array [0..80] of CHAR;  { Name0 table }
 
+{ Read the SAUCE trailer. }
 FUNCTION GetSAUCE(FileName : String) : BOOLEAN; ASSEMBLER;
 { Function returns TRUE if we have a SAUCE record                            }
 { It will continue to try reading a COMMENT block if it's there.  You should }
 { check the SAUCE ID to assure a commentblock was succesfully read           }
-VAR           RetVal : BOOLEAN;
+VAR           RetVal : BOOLEAN;  { Operation result }
 
 ASM
               MOV    [RetVal],FALSE    { Assume theer's gonna be no SAUCE    }

@@ -1,3 +1,4 @@
+{ Startup checks and system initialization. }
 {$A+,B+,E+,F+,I+,L+,N-,O+,R-,V-}
 unit initp;
 
@@ -15,6 +16,7 @@ implementation
 const
   configonly:boolean=FALSE;
 
+{ Detect multitasking support. }
 function CheckTasking : string;
 begin
    Case FindTasker OF
@@ -27,16 +29,19 @@ begin
    End;
 End;
 
+{ Report startup progress. }
 procedure amtdone( sub : string; item : string);
 begin
    writeLn(AcroNym+'_'+sub+': '+item);
 end;
 
+{ Read startup parameters. }
 procedure readp;
 var d:astr;
     a:integer;
     bb:boolean;
 
+   { Read a startup option character. }
    function sc(s:astr; i:integer):char;
    begin
       sc:=s[i];
@@ -114,20 +119,22 @@ begin
 end;
 
 
+{ Initialize startup settings. }
 procedure initp1;
 
-var fp:file;
-    wind:windowrec;
-    v:verbrec;
-    confr:confrec;
+var fp:file;  { Working binary file }
+    wind:windowrec;  { Saved text window }
+    v:verbrec;  { Extended file description }
+    confr:confrec;  { Conference settings }
     numread,
     i:integer;
-    npatch:boolean;
-    lcall : lcallers;
+    npatch:boolean;  { Patch option }
+    lcall : lcallers;  { Previous call time }
 
 
+  { Check that the directory exists. }
   function existdir(fn:astr):boolean;
-  var srec:searchrec;
+  var srec:searchrec;  { DOS directory search result }
   begin
      while (fn[length(fn)]='\') do fn:=copy(fn,1,length(fn)-1);
      findfirst(fexpand(sqoutsp(fn)),anyfile,srec);
@@ -140,6 +147,7 @@ var fp:file;
     halt(exiterrors);
   end;}
 
+  { Check configured directories for invalid paths. }
   procedure findbadpaths;
   var s,s1,s2:astr;
       i:integer;
@@ -549,8 +557,9 @@ begin
   textattr := 7;
 end;
 
+{ Initialize BBS services. }
 procedure initBBS;
-var rcode:integer;
+var rcode:integer;  { Process exit status }
 begin
   if (daynum(date)=0) then begin
     writeln('Please set the date & time, it is required for operation.');

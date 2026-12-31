@@ -1,3 +1,4 @@
+{ Message moves and base maintenance. }
 {$A+,B+,F+,I+,L+,O+,R-,S-,V-}
 unit mail6;
 
@@ -18,15 +19,16 @@ procedure chbds;
 
 implementation
 
+{ Move a message to another area. }
 procedure movemsg(x:integer);
-var f:file;
-    pinfo:pinforec;
-    mheader:mheaderrec;
-    mixr:msgindexrec;
+var f:file;  { Stream for status }
+    pinfo:pinforec;  { Reader position data }
+    mheader:mheaderrec;  { Message header }
+    mixr:msgindexrec;  { Message index entry }
     s:string;
-    brdsig,totload:longint;
-    i,oldboard:integer;
-    done:boolean;
+    brdsig,totload:longint;  { Board identifier, Total entries loaded }
+    i,oldboard:integer;  { Previous selection to restore }
+    done:boolean;  { Loop exit flag }
 begin
   nl;
   if ((x>=0) and (x<=himsg)) then begin
@@ -83,11 +85,12 @@ begin
   end;
 end;
 
+{ Present messages from the caller's mailbox. }
 procedure mailr;
-var mixr:msgindexrec;
+var mixr:msgindexrec;  { Message index entry }
     i,j:integer;
     c:char;
-    abort,next,gonext,contlist:boolean;
+    abort,next,gonext,contlist:boolean;  { Cancellation requested, Skip to the next entry, Advance to next entry, Continue listing }
 begin
   readingmail:=TRUE;
   contlist:=FALSE; gonext:=FALSE;
@@ -151,15 +154,17 @@ begin
   readingmail:=FALSE;
 end;
 
+{ Purge old public messages. }
 procedure purgepub(global:boolean);
-var oldboard:integer;
-    abort,next:boolean;
+var oldboard:integer;  { Previous selection to restore }
+    abort,next:boolean;  { Cancellation requested, Skip to the next entry }
 
+  { Remove selected messages. }
   procedure purgeit;
-  var mheader:mheaderrec;
-      mixr:msgindexrec;
-      pc:string;
-      cn:integer;
+  var mheader:mheaderrec;  { Message header }
+      mixr:msgindexrec;  { Message index entry }
+      pc:string;  { Key selection }
+      cn:integer;  { Argument to ensureloaded }
       c:char;
   begin
     abort:=FALSE; next:=FALSE;
@@ -215,6 +220,7 @@ var oldboard:integer;
     closebrd;
   end;
 
+  { Purge messages across areas. }
   procedure globalpurge;
   var i:integer;
   begin
@@ -236,6 +242,7 @@ begin
   board:=oldboard;
 end;
 
+{ Process public message retention. }
 procedure dopurgepub(cms:string);
 var i:integer;
 begin
@@ -252,12 +259,13 @@ begin
   end;
 end;
 
+{ Purge private mail. }
 procedure purgepriv;
-var mheader:mheaderrec;
-    mixr:msgindexrec;
+var mheader:mheaderrec;  { Message header }
+    mixr:msgindexrec;  { Message index entry }
     i:integer;
     c:char;
-    abort,done,next:boolean;
+    abort,done,next:boolean;  { Cancellation requested, Loop exit flag, Skip to the next entry }
 begin
   readingmail:=TRUE; done:=FALSE;
   nl;
@@ -298,8 +306,9 @@ begin
   readingmail:=FALSE;
 end;
 
+{ Show areas selected for packing. }
 procedure doshowpackbases;
-var tempboard:boardrec;
+var tempboard:boardrec;  { Message area settings }
     i:integer;
     b:boolean;
 begin
@@ -320,6 +329,7 @@ begin
 	if (b) then thisuser.ac:=thisuser.ac+[pause];
 end;
 
+{ Compact message storage. }
 procedure packmessagebases;
 begin
   nl;
@@ -332,10 +342,11 @@ begin
   end;
 end;
 
+{ Change the active message area. }
 procedure chbds;
 var s:astr;
     i:integer;
-    done:boolean;
+    done:boolean;  { Loop exit flag }
 begin
   nl;
   if (novice in thisuser.ac) then begin mbaselist; nl; end;

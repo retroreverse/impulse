@@ -1,3 +1,4 @@
+{ Access flag settings. }
 {$A+,B+,D-,E+,F+,I+,L+,N-,O+,R-,S-,V-}
 { Setup Flags }
 unit sysop2e;
@@ -12,11 +13,12 @@ procedure poflagfunc;
 
 implementation
 
+{ Configure access flag functions. }
 procedure poflagfunc;
 var s:string[80];
-    c,cc:char;
-    nuu,i:integer;
-    done:boolean;
+    c,cc:char;  { Command character }
+    nuu,i:integer;  { File length }
+    done:boolean;  { Loop exit flag }
 begin
    done:=FALSE;
    repeat

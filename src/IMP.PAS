@@ -1,3 +1,4 @@
+{ BBS startup and session control. }
 { Main impulse code }
 
 (* Compiler Switches *)
@@ -50,13 +51,14 @@ Uses
    {$O Rumors  } {$O Script  } {$O StrProc2} {$O Wfcmenu } {$O ZIPviewu}
    {$O Nuv     } {$O TimeBank} {$O impDos}
 var
-   ExecFirst  : boolean;
-   NewMenuCmd : string[80];
+   ExecFirst  : boolean;  { Initial command state }
+   NewMenuCmd : string[80];  { Pending menu command }
 
+{ Run the menu command loop. }
 Procedure MenuExec;
 Var
-   Cmd : str80;
-   Done : boolean;
+   Cmd : str80;  { Command text }
+   Done : boolean;  { Loop exit flag }
 Begin
    done := true;
    If (ExecFirst) then Begin
@@ -80,14 +82,15 @@ Begin
    until (newmenucmd='');
 end;
 
+{ Initialize BBS services. }
 Procedure DoBBS;
 Var
-   OvrPath : String;
+   OvrPath : String;  { Path to overlays }
    I,
-   RCode         : Integer;
-   NeedToHangup    : Boolean;
-   SyStatF         : File of systatrec;
-   ExitingBBS : Boolean;
+   RCode         : Integer;  { Process exit status }
+   NeedToHangup    : Boolean;  { Disconnect pending }
+   SyStatF         : File of systatrec;  { File of systat records }
+   ExitingBBS : Boolean;  { Shutdown requested }
 Begin
    ExitingBBS:=False;
    ovrpath:=fsearch('IMP.OVR',getenv('PATH'));

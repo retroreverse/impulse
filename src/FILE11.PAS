@@ -1,3 +1,4 @@
+{ File area browsing and selection. }
 {$A+,B+,E+,F+,I+,L+,N-,O+,R-,S-,V-}
 unit file11;
 
@@ -28,16 +29,19 @@ implementation
 
 uses file4, file8, file12, menus, menus2;
 
+{ Check whether this caller may see the file. }
 function cansee(f:ulfrec):boolean;
 begin
    cansee:=((not (notval in f.filestat)) or (aacs(status^.seeunval)));
 end;
 
+{ Check upload restrictions. }
 function isulr:boolean;
 begin
    isulr:=((status^.uldlratio) and (not status^.fileptratio));
 end;
 
+{ Print the file area heading. }
 procedure pbn;
 begin
    if (not bnp) then begin
@@ -46,14 +50,15 @@ begin
    bnp:=TRUE;
 end;
 
+{ Format the extended file listing. }
 procedure pfndd(fnum:integer; ts:astr; f:ulfrec; var abort,next:boolean);
 var rr,s,s1,dd,dd2:astr;
-    v:verbrec;
-    u:userrec;
-    li:longint;
+    v:verbrec;  { Extended file description }
+    u:userrec;  { Caller account }
+    li:longint;  { Result of f.blocks }
     i:integer;
-    vfo:boolean;
-    lst,iii,ldescp:integer;
+    vfo:boolean;  { Extended description file was open }
+    lst,iii,ldescp:integer;  { Loop index }
 
 begin
   li:=f.blocks; li:=li*128;
@@ -107,26 +112,28 @@ begin
  end;
 end;
 
+{ Display a file listing entry. }
 procedure pfn(fnum:integer; f:ulfrec; var abort,next:boolean);
 begin
    pfndd(fnum,'',f,abort,next);
 end;
 
+{ Search the selected file area. }
 procedure searchb(b:integer; fn:astr; filestats:boolean; var abort,next:boolean; newf:boolean);
-var f:ulfrec;
-    v:verbrec;
-    pp,li,totfils,lastfile,totsize:longint;
-    oldboard,pl,rn:integer;
-    filenum:array[1..20] of integer;
-    fpos:array[1..20] of integer;
-    fnum:array[1..20] of integer;
+var f:ulfrec;  { File directory entry }
+    v:verbrec;  { Extended file description }
+    pp,li,totfils,lastfile,totsize:longint;  { Result of f.blocks, File count, Lastfile value, Combined file size }
+    oldboard,pl,rn:integer;  { Previous selection to restore, File record position or block count, Record number }
+    filenum:array[1..20] of integer;  { File record number }
+    fpos:array[1..20] of integer;  { Buffer to initialize }
+    fnum:array[1..20] of integer;  { Buffer to initialize }
     s:astr;
     bk,temp,yy,tmp,tmppos,tmp2,tmp3,i,a1,a2,
-           bx,by,numadd,savflistopt:integer;
+           bx,by,numadd,savflistopt:integer;  { Saved cursor column, Saved cursor row, Files added, Saved flistopt }
     r,c:char;
-    oldpage:byte;
-    filep : string;
-    jump,showp,vfo,botlist,eol,bb,abort1,done,done1,showlist:boolean;
+    oldpage:byte;  { Saved page }
+    filep : string;  { Argument to mainmenuhandle }
+    jump,showp,vfo,botlist,eol,bb,abort1,done,done1,showlist:boolean;  { Loop control, cancellation and selection state }
 begin
    bb:=false;
    eol:=false;
@@ -414,15 +421,16 @@ begin
   filemnu := false;
 end;
 
+{ Search the selected file area. }
 procedure search2(b:integer; fn:astr; filestats:boolean; var abort,next:boolean);
-var f:ulfrec;
-    pp,li,totfils,lastfile,totsize:longint;
-    x,y,oldboard,pl,rn:integer;
+var f:ulfrec;  { File directory entry }
+    pp,li,totfils,lastfile,totsize:longint;  { Result of f.blocks, File count, Lastfile value, Combined file size }
+    x,y,oldboard,pl,rn:integer;  { Previous selection to restore, File record position or block count, Record number }
     s:astr;
-    i,a1,a2,numadd,savflistopt:integer;
+    i,a1,a2,numadd,savflistopt:integer;  { Files added, Saved flistopt }
     r,c:char;
-    oldpage:byte;
-    abort1,done,done1,showlist:boolean;
+    oldpage:byte;  { Saved page }
+    abort1,done,done1,showlist:boolean;  { Abort1 flag, Loop exit flag, Display available choices }
 
 begin
   oldboard:=fileboard;
@@ -466,10 +474,11 @@ begin
 end;
 
 
+{ Search for matching records. }
 procedure search;
-var fn:astr;
-    bn:integer;
-    abort,next:boolean;
+var fn:astr;  { File name }
+    bn:integer;  { Board number }
+    abort,next:boolean;  { Cancellation requested, Skip to the next entry }
 begin
   nl;
   sprint(strings^.searchline);
@@ -484,10 +493,11 @@ begin
   end;
 end;
 
+{ Display matching file directory entries. }
 procedure listfiles;
-var fn:astr;
-    blah:integer;
-    r,abort,next:boolean;
+var fn:astr;  { File name }
+    blah:integer;  { Result of thisuser.pagelen }
+    r,abort,next:boolean;  { Cancellation requested, Skip to the next entry }
 begin
    sprint(strings^.listline);
    gfn(fn);
@@ -504,12 +514,13 @@ begin
    thisuser.pagelen:=blah;
 end;
 
+{ Search the selected file area. }
 procedure searchbd(b:integer; ts:astr; var abort,next:boolean);
-var x,y,oldboard,pl,rn,i:integer;
-    f:ulfrec;
+var x,y,oldboard,pl,rn,i:integer;  { Previous selection to restore, File record position or block count, Record number }
+    f:ulfrec;  { File directory entry }
     c:char;
-    ok,vfo:boolean;
-    v:verbrec;
+    ok,vfo:boolean;  { Operation succeeded, Extended description file was open }
+    v:verbrec;  { Extended file description }
 begin
   oldboard:=fileboard;
   if (fileboard<>b) then changefileboard(b);
@@ -560,10 +571,11 @@ begin
   fileboard:=oldboard;
 end;
 
+{ Search file descriptions. }
 procedure searchd;
 var s:astr;
-    blah,bn:integer;
-    abort,next:boolean;
+    blah,bn:integer;  { Result of thisuser.pagelen, Board number }
+    abort,next:boolean;  { Cancellation requested, Skip to the next entry }
 begin
   nl;
   sprint(strings^.findline1);
@@ -592,9 +604,10 @@ begin
   end;
 end;
 
+{ Scan for files added since the last check. }
 procedure gnfiles;
 var i:integer;
-    abort,next:boolean;
+    abort,next:boolean;  { Cancellation requested, Skip to the next entry }
 begin
   sysoplog('NewScan of file bases');
   i:=0;
@@ -607,9 +620,10 @@ begin
   end;
 end;
 
+{ Scan for files added since the last check. }
 procedure nf(mstr:astr);
-var bn:integer;
-    abort,next:boolean;
+var bn:integer;  { Board number }
+    abort,next:boolean;  { Cancellation requested, Skip to the next entry }
 begin
   if (mstr='C') then searchb(board,'*.*',true,abort,next,true)
   else if (mstr='G') then gnfiles
@@ -626,10 +640,11 @@ begin
   end;
 end;
 
+{ Switch the active file area. }
 procedure fbasechange(var done:boolean; mstr:astr);
 var s:astr;
-    i, oldBoard:integer;
-    show:boolean;
+    i, oldBoard:integer;  { Previous selection to restore }
+    show:boolean;  { Display requested }
 begin
    oldBoard := fileboard;
    calconf(1);

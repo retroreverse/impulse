@@ -1,3 +1,4 @@
+{ Runtime error handling and screen capture. }
 UNIT BPTrap;
 
 INTERFACE
@@ -24,20 +25,22 @@ procedure exitbbs(elevel : integer);
 
 IMPLEMENTATION
 
-TYPE ptrrec=RECORD ofs,sgm:Word END;
+TYPE ptrrec=RECORD ofs,sgm:Word END;  { Byte offset, Segment address }
 
 CONST
   addrsave:Pointer=NIL;
   codesave:Word=0;
 
 VAR
-  exitsave,trapaddr:Pointer;
-  trapsp,trapbp:Word;
+  exitsave,trapaddr:Pointer;  { Previous exit handler, Pointer to trapaddr }
+  trapsp,trapbp:Word;  { Stack registers at trap }
 
+{ Shut down the BBS. }
 procedure exitbbs(elevel : integer);
 var
-  fr : file;
+  fr : file;  { Working binary file }
 
+   { Display text at a screen position. }
    procedure showxy(x, y : byte; s : string);
    begin
       gotoxy(x, y);
@@ -73,11 +76,12 @@ begin
 end;
 
 
+{ Save the screen as text. }
 Procedure CapToTxt(error : integer; addr : pointer);
 var
-	VidSeg:Word;
+	VidSeg:Word;  { Text video segment }
 	s : string;
-	f : text;
+	f : text;  { Output text stream }
 	c : char;
 	y, x : byte;
 begin
@@ -108,6 +112,7 @@ begin
 	close(f);
 end;
 
+{ Handle a runtime error. }
 Procedure ErrorHandle;
 const
   errMenu : array [1..3] of common4.MenuRec =
@@ -117,10 +122,10 @@ const
       XPos : 3; YPos : 13; Key : '2'),
     (Text : ' Exit Program                                                               ';
       XPos : 3; YPos : 14; Key : '3'));
-var optionscr : windowrec;
-		oldx, oldy : byte;
-		option : byte;
-		errcode : integer;
+var optionscr : windowrec;  { Saved text window }
+		oldx, oldy : byte;  { Saved wherex, Saved wherey }
+		option : byte;  { Result of domenu }
+		errcode : integer;  { Result of codesave }
 begin
 	cursoron(false);
 	oldx := wherex;
@@ -239,6 +244,7 @@ end; { ErrorExit }
 
 
 {$S-}
+{ Handle termination after an error. }
 PROCEDURE Trapexit; FAR;
 BEGIN
   IF Erroraddr<>NIL
@@ -286,6 +292,7 @@ BEGIN
       END
 END;
 
+{ Install the error handler. }
 FUNCTION Trap:Boolean; ASSEMBLER;
 ASM
    {Install Trapexit as an Exitproc}
@@ -317,6 +324,7 @@ ASM
    XOR  AX,AX
 END;
 
+{ Restore the previous error handler. }
 FUNCTION UnTrap:Boolean;
 BEGIN
   IF Exitproc=@Trapexit

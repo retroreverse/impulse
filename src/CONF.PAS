@@ -1,3 +1,4 @@
+{ Conference setup. }
 {$A+,B+,F+,I+,L+,O+,R-,S-,V-}
 Unit CONF; {File/Msg conference handling}
 
@@ -13,14 +14,15 @@ Procedure ConfNewscan(confType:Char;Cms:String);
 Implementation
 
 
-Var ConfDat:file of confrec;
-    Confr:confrec;
+Var ConfDat:file of confrec;  { File of conf records }
+    Confr:confrec;  { Conference settings }
 
+{ Scan the conference for new entries. }
 Procedure ConfNewscan(confType:Char;Cms:string);
 var i:integer;
-    abort,next:boolean;
-    bb,oldboard:integer;
-    quit:boolean;
+    abort,next:boolean;  { Cancellation requested, Skip to the next entry }
+    bb,oldboard:integer;  { Previous selection to restore }
+    quit:boolean;  { Loop exit flag }
 Begin
    confType:=Upcase(confType);
    if (confType = 'F') then begin
@@ -73,6 +75,7 @@ Begin
    end;
 end;
 
+{ Check conference access. }
 Procedure CheckConf(MsgFile:Char);
 Begin
    If MsgFile='M' then Begin
@@ -87,6 +90,7 @@ Begin
    End;
 End;
 
+{ Open the conference record. }
 Procedure OpenConfrec(confType:char;Open:Boolean);
 Begin
    confType := upCase(confType);
@@ -103,10 +107,11 @@ Begin
    close(confDat);
 end;
 
+{ Switch conferences. }
 Procedure ChangeConf(cnf:integer;num:string);
-var curnum, i:integer;
-    chosen:string;
-    chosen2:integer;
+var curnum, i:integer;  { Selected entry number }
+    chosen:string;  { Field being edited }
+    chosen2:integer;  { Argument to aacs }
 begin
    num:=strAllCaps(num);
    if (num='A') then chosen2:=0
@@ -149,12 +154,13 @@ begin
    else checkConf('M');
 end;
 
+{ Edit conference settings. }
 Procedure EditConf(Cnf:integer);
-var total, curnum:integer;
-    chosen:string;
-    chosen2:integer;
+var total, curnum:integer;  { Running total, Selected entry number }
+    chosen:string;  { Field being edited }
+    chosen2:integer;  { Field being edited }
     c:char;
-    quit:boolean;
+    quit:boolean;  { Loop exit flag }
 begin
    quit := false;
    cls;

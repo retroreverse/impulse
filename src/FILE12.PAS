@@ -1,3 +1,4 @@
+{ Batch upload queue. }
 {$A+,B+,D-,F+,I+,L+,O+,R-,S-,V-}
 unit file12;
 
@@ -17,6 +18,7 @@ procedure batchinfo;
 
 implementation
 
+{ Remove an entry from the upload queue. }
 procedure delubatch(n:integer);
 var c:integer;
 begin
@@ -27,10 +29,11 @@ begin
   end;
 end;
 
+{ Show the upload queue. }
 procedure listubatchfiles;
 var s,s1:astr;
     i,j:integer;
-    abort,next,vfo:boolean;
+    abort,next,vfo:boolean;  { Cancellation requested, Skip to the next entry, Extended description file was open }
 begin
   if (numubatchfiles=0) then begin
     nl; print('Upload batch queue empty.');
@@ -67,6 +70,7 @@ begin
   end;
 end;
 
+{ Remove selected uploads. }
 procedure removeubatchfiles;
 var s:astr;
     i:integer;
@@ -88,6 +92,7 @@ begin
     end;
 end;
 
+{ Empty the upload queue. }
 procedure clearubatch;
 begin
   nl;
@@ -98,24 +103,26 @@ begin
 end;
 
 
+{ Receive the queued uploads. }
 procedure batchul;
 label ending;
-var fi:file of byte;
-    foundfile:file;
-    dirinfo:searchrec;
-    f:ulfrec;
-    v:verbrec;
-    xferstart,xferend,tooktime,takeawayulrefundgot1,ulrefundgot1:datetimerec;
-    tconvtime1,st1:datetimerec;
+var fi:file of byte;  { File of byte records }
+    foundfile:file;  { Match located }
+    dirinfo:searchrec;  { DOS directory search result }
+    f:ulfrec;  { File directory entry }
+    v:verbrec;  { Extended file description }
+    xferstart,xferend,tooktime,takeawayulrefundgot1,ulrefundgot1:datetimerec;  { Calendar and clock fields }
+    tconvtime1,st1:datetimerec;  { Calendar and clock fields }
     bb:string;
-    pc,fn,s:astr;
-    st,tconvtime,convtime,ulrefundgot,takeawayulrefundgot:real;
-    totb,totfils,totb1,totfils1,cps,lng,totpts:longint;
-    i,p,hua,pl,dbn,blks,gotpts,ubn,filsuled,oldboard,passn:integer;
+    pc,fn,s:astr;  { File name }
+    st,tconvtime,convtime,ulrefundgot,takeawayulrefundgot:real;  { Total time spent converting, Time spent converting archives, Time credited for upload, Reverse upload time credit }
+    totb,totfils,totb1,totfils1,cps,lng,totpts:longint;  { Total block count, File count, File subtotal, Characters per second, Data length, Cumulative points }
+    i,p,hua,pl,dbn,blks,gotpts,ubn,filsuled,oldboard,passn:integer;  { File record position or block count, Block count, Points awarded, Upload count, Previous selection to restore, Pass number }
     c:char;
     abort,ahangup,next,done,dok,kabort,wenttosysop,ok,convt,hangafter,
-    foundit,hungafter,beepafter,dothispass,fok,nospace,savpause:boolean;
+    foundit,hungafter,beepafter,dothispass,fok,nospace,savpause:boolean;  { Selection and progress flags }
 
+  { Check for duplicate queued uploads. }
   function notinubatch(fn:astr):boolean;
   var i:integer;
   begin
@@ -125,6 +132,7 @@ var fi:file of byte;
     notinubatch:=TRUE;
   end;
 
+  { Locate an upload in the batch. }
   function ubatchnum(fn:astr):integer;
   var i:integer;
   begin
@@ -134,14 +142,15 @@ var fi:file of byte;
       if (fn=sqoutsp(ubatch[i].fn)) then ubatchnum:=i;
   end;
 
+  { Select the plural suffix for a count. }
   function plural:string;
   begin
     if (totfils<>1) then plural:='s' else plural:='';
   end;
 
-  var ndtemp:string;
-      tmp,ndtmpn:integer;
-      nosysdir:boolean;
+  var ndtemp:string;  { Ndtemp text }
+      tmp,ndtmpn:integer;  { Temporary node number }
+      nosysdir:boolean;  { System directory unavailable }
 
 begin
   nosysdir:=false;
@@ -371,8 +380,10 @@ begin
 end;
 
 
+{ Summarize the batch queue. }
 procedure batchinfo;
-var anyyet:boolean;
+var anyyet:boolean;  { Anyyet flag }
+   { Report the upload queue status. }
    procedure sayit(s:string);
    begin
       if (not anyyet) then begin

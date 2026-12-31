@@ -1,3 +1,4 @@
+{ ANSI escape decoding and cursor control. }
 {$A+,B+,F+,I+,L-,O+,R-,S-,V-,Q-}
 
 Unit AnsiDrv;
@@ -16,15 +17,16 @@ Const ControlCh: Set of Char = ['A','B','C','D','f','s','u','H','J','K','m',';',
 CONST OrTable : ARRAY[30..47] OF BYTE =
        (0,4,2,6,1,5,3,7,0,0,0,64,32,96,16,80,48,112);
 Var
-  AvState : Word;
-  AvAttr : Byte;
-  CheckPositions : Boolean;
-  AnsiParm : Array [1..MaxParms] of Byte;
-  AnsiParmNo : Byte;
-  SaveX : Byte;
-  SaveY : Byte;
-  XC, YC : ShortInt;
+  AvState : Word;  { Escape parser state }
+  AvAttr : Byte;  { Current terminal attribute }
+  CheckPositions : Boolean;  { Cursor bounds checking }
+  AnsiParm : Array [1..MaxParms] of Byte;  { Escape sequence parameters }
+  AnsiParmNo : Byte;  { Current escape parameter }
+  SaveX : Byte;  { Saved cursor position }
+  SaveY : Byte;  { Saved cursor position }
+  XC, YC : ShortInt;  { Cursor coordinates }
 
+{ Reset the terminal parser and display attributes. }
 Procedure AVReset;
 Begin
   AvState := 0;
@@ -33,6 +35,7 @@ Begin
   ClrScr;
 End;
 
+{ Apply an ANSI color parameter. }
 Procedure ColorParm(Parm:Byte); ASSEMBLER;
 ASM
     MOV     BL, TextAttr
@@ -101,6 +104,7 @@ ASM
     MOV     TextAttr, BL
 END;
 
+{ Dispatch an escape control code. }
 Procedure ProcCtl(Ch : Char);
 Var I : Integer;
 Begin
@@ -176,6 +180,7 @@ Begin
 End;
 
 
+{ Decode an AVATAR sequence. }
 Procedure Parse_AVT1(ch:Char);
 Var I : Integer;
 Begin
@@ -247,11 +252,13 @@ Begin
     End;
 End;
 
+{ Parse one character of terminal output. }
 procedure CAnsi(ch : char);
 begin
  parse_avt1(ch);
 end;
 
+{ Feed a string through the terminal parser. }
 procedure SAnsi(s : string);
 var i : byte;
 begin

@@ -1,3 +1,4 @@
+{ Message base compaction. }
 {$A+,B+,F+,I+,L+,O+,R-,S-,V-}
 unit msgpack;
 
@@ -10,16 +11,18 @@ procedure packbase(fn:string; maxm:longint);
 
 implementation
 
+{ Compact message storage. }
 procedure packbase(fn:string; maxm:longint);
-var brdf1,brdf2:file;
-    mixf1,mixf2:file of msgindexrec;
-    mheader:mheaderrec;
-    mixr,mixr2:msgindexrec;
-    brdsig,mlength,numm,totload:longint;
+var brdf1,brdf2:file;  { Working binary file }
+    mixf1,mixf2:file of msgindexrec;  { File of msgindex records }
+    mheader:mheaderrec;  { Message header }
+    mixr,mixr2:msgindexrec;  { Message index entry }
+    brdsig,mlength,numm,totload:longint;  { Board identifier, Mlength value, Number of messages, Total entries loaded }
     i,j,k:integer;
     s:string;
-    done,isemail,sdone:boolean;
+    done,isemail,sdone:boolean;  { Loop exit flag, Isemail flag, Sdone flag }
 
+   { Compare message entries. }
    function iseq:boolean;
    var i:integer;
    begin

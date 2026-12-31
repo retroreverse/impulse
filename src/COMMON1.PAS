@@ -1,3 +1,4 @@
+{ Local input, sysop shell and session logging. }
 {$A+,B+,F+,I+,L+,O+,R-,S-,V-}
 unit common1;
 
@@ -34,6 +35,7 @@ implementation
 uses
   common5,common, common2, common3, file1;
 
+{ Check the supplied password. }
 function checkpw:boolean;
 var s:string[20];
 begin
@@ -50,11 +52,12 @@ begin
    end;
 end;
 
+{ Rebuild the accessible message and file area tables. }
 procedure newcomptables;
-var savuboard:ulrec;
-    savboard:boardrec;
-    savreaduboard,savreadboard,i,j:integer;
-    bfo,ulfo,done:boolean;
+var savuboard:ulrec;  { File area settings }
+    savboard:boardrec;  { Message area settings }
+    savreaduboard,savreadboard,i,j:integer;  { Saved readuboard, Saved readboard }
+    bfo,ulfo,done:boolean;  { Board file was open, File area data was open, Loop exit flag }
 begin
   for i:=0 to 1 do for j:=0 to maxuboards do ccuboards[i][j]:=j;
   for i:=0 to 1 do for j:=1 to maxboards do ccboards[i][j]:=j;
@@ -122,9 +125,10 @@ begin
   end;
 end;
 
+{ Process a chat line. }
 procedure cline(var s:string; dd:string);
-var sx,sy,sz:byte;
-    savwindowon:boolean;
+var sx,sy,sz:byte;  { Saved cursor position, Data length }
+    savwindowon:boolean;  { Saved cwindowon }
 begin
    sx:=wherex;
    sy:=wherey;
@@ -148,6 +152,7 @@ begin
    if (not savwindowon) then sclearwindow;
 end;
 
+{ Pause output until the caller responds. }
 procedure pausescr;
 var x:integer;
     str : string;
@@ -170,6 +175,7 @@ begin
    end;
 end;
 
+{ Show or erase the wait prompt. }
 procedure wait(b:boolean);
 const lastc:byte=0;
 begin
@@ -184,6 +190,7 @@ begin
 end;
 
 
+{ Prepare the session capture file. }
 procedure inittrapfile;
 begin
    if (status^.globaltrap) or (thisuser.trapactivity) then trapping:=TRUE
@@ -201,8 +208,9 @@ begin
    end;
 end;
 
+{ Control logging of chat text. }
 procedure chatfile(b:boolean);
-var bf:file of byte;
+var bf:file of byte;  { File of byte records }
     s:string[91];
     cr:boolean;
 begin
@@ -230,10 +238,11 @@ begin
    end;
 end;
 
+{ Read a line from the local console. }
 procedure local_input1(var i:string; ml:integer; tf:boolean);
 var r:real;
     cp:integer;
-    cc:char;
+    cc:char;  { Command character }
 begin
   cp:=1;
   repeat
@@ -263,16 +272,19 @@ begin
   if (wherey<=hi(windmax)-hi(windmin)) then writeln;
 end;
 
+{ Read a line from the local console. }
 procedure local_input(var i:string; ml:integer);  (* Input uppercase only *)
 begin
    local_input1(i,ml,FALSE);
 end;
 
+{ Read a line from the local console. }
 procedure local_inputl(var i:string; ml:integer);   (* Input lower & upper case *)
 begin
    local_input1(i,ml,TRUE);
 end;
 
+{ Read one of the permitted local keys. }
 procedure local_onek(var c:char; ch:string);                    (* 1 key input *)
 begin
    repeat
@@ -281,6 +293,7 @@ begin
    writeln(c);
 end;
 
+{ Poll for a pending input character. }
 function chinkey:char;
 var c:char;
 begin
@@ -312,8 +325,9 @@ begin
    end;
 end;
 
+{ Read a chat line. }
 procedure inli1(var s:string);             (* Input routine for chat *)
-var cv,cc,cp,g,i,j:integer;
+var cv,cc,cp,g,i,j:integer;  { Loop index, Command character }
     c,c1:char;
 begin
   cp:=1;
@@ -382,17 +396,19 @@ begin
   nl;
 end;
 
+{ Run the interactive chat loop. }
 procedure splitscreenchat;
-var chatstart,chatend,tchatted:datetimerec;
-    s,xx,verstr:string;
+var chatstart,chatend,tchatted:datetimerec;  { Calendar and clock fields }
+    s,xx,verstr:string;  { Verstr text }
     t1:real;
-    i,savpap:integer;
+    i,savpap:integer;  { Saved pap }
     c:char;
-    sysopbuffer,userbuffer:array[1..12] of string[80];
-    sysopx,sysopy,userx,usery:byte;
-    savecho,savprintingfile,half,savpause,savwin:boolean;
-    lastspace,count:byte;
+    sysopbuffer,userbuffer:array[1..12] of string[80];  { Sysopbuffer table, Userbuffer table }
+    sysopx,sysopy,userx,usery:byte;  { Chat cursor position }
+    savecho,savprintingfile,half,savpause,savwin:boolean;  { Saved cho, Saved printingfile, Half flag, Saved pause, Saved win }
+    lastspace,count:byte;  { Lastspace value, Number of entries }
 
+  { Select the sysop chat pane. }
   procedure switchsysop;
   begin
     goxy(sysopx,sysopy);
@@ -400,6 +416,7 @@ var chatstart,chatend,tchatted:datetimerec;
     half:=FALSE;
   end;
 
+  { Select the caller chat pane. }
   procedure switchuser;
   begin
     goxy(userx,usery+12);
@@ -407,12 +424,14 @@ var chatstart,chatend,tchatted:datetimerec;
     half:=TRUE;
   end;
 
+  { Process a local chat key. }
   procedure handlesysopkey(thekey:char);
-  var lastspace,count:byte;
-      counti:integer;
-      lastword,hsks:string[80];
+  var lastspace,count:byte;  { Lastspace value, Number of entries }
+      counti:integer;  { Entry counter }
+      lastword,hsks:string[80];  { Lastword text, Hsks text }
+    { Scroll the sysop pane. }
     procedure movesysopup;
-    var counter,counter1:integer;
+    var counter,counter1:integer;  { Running count, Loop index }
     begin
       sysopy:=6;
       for counter:=1 to 6 do begin
@@ -492,12 +511,14 @@ var chatstart,chatend,tchatted:datetimerec;
     end;
    end;
 
+  { Process a remote chat key. }
   procedure handleuserkey(theukey:char);
-  var lastspace,count:byte;
-      counti:integer;
-      lastword,hsks:string[80];
+  var lastspace,count:byte;  { Lastspace value, Number of entries }
+      counti:integer;  { Entry counter }
+      lastword,hsks:string[80];  { Lastword text, Hsks text }
+    { Scroll the caller pane. }
     procedure moveuserup;
-    var counter,counter1:integer;
+    var counter,counter1:integer;  { Running count, Loop index }
     begin
       usery:=6;
       for counter:=1 to 6 do begin
@@ -667,13 +688,14 @@ begin
 end;
 
 
+{ Run the interactive chat loop. }
 procedure chat;
-var chatstart,chatend,tchatted:datetimerec;
+var chatstart,chatend,tchatted:datetimerec;  { Calendar and clock fields }
     s,xx:string;
     t1:real;
-    i,savpap:integer;
+    i,savpap:integer;  { Saved pap }
     c:char;
-    savecho,savprintingfile:boolean;
+    savecho,savprintingfile:boolean;  { Saved echo, Saved printingfile }
 begin
    nosound;
    getdatetime(chatstart);
@@ -717,13 +739,15 @@ begin
    buf:=^M;
 end;
 
+{ Open a DOS shell for the sysop. }
 procedure sysopshell(takeuser:boolean);
-var wind:windowrec;
-    opath:string;
+var wind:windowrec;  { Saved text window }
+    opath:string;  { Original directory }
     t:real;
-    sx,sy,ret:integer;
+    sx,sy,ret:integer;  { Saved cursor position, Return code }
     bb:byte;
 
+   { Handle the shell command. }
    procedure dosc;
    var s:string[6];
        i:integer;
@@ -757,11 +781,12 @@ begin
    setc(bb);
 end;
 
+{ Run a batch command. }
 procedure globat(i:integer);
-var wind:windowrec;
+var wind:windowrec;  { Saved text window }
     s:string;
     t:real;
-    xx,yy,z,ret:integer;
+    xx,yy,z,ret:integer;  { Return code }
 begin
    xx:=wherex;
    yy:=wherey;
@@ -780,10 +805,11 @@ begin
    gotoxy(xx,yy); textattr:=z;
 end;
 
+{ Exit with a DOS error level. }
 procedure exiterrorlevel;
-var wind:windowrec;
+var wind:windowrec;  { Saved text window }
     s:string;
-    xx,yy,z,ee:integer;
+    xx,yy,z,ee:integer;  { Argument to halt }
     c:char;
     re:boolean;
 begin
@@ -827,8 +853,9 @@ begin
    end;
 end;
 
+{ Load area scan settings. }
 procedure readinzscan;
-var zscanf:file of zscanrec;
+var zscanf:file of zscanrec;  { File of zscan records }
     i,j:integer;
 begin
    assign(zscanf,status^.gfilepath+'zscan.dat');
@@ -855,8 +882,9 @@ begin
    close(zscanf);
 end;
 
+{ Save area scan settings. }
 procedure savezscanr;
-var zscanf:file of zscanrec;
+var zscanf:file of zscanrec;  { File of zscan records }
 begin
    assign(zscanf,status^.gfilepath+'zscan.dat');
    {$I-} reset(zscanf); {$I+}
@@ -870,6 +898,7 @@ begin
    close(zscanf);
 end;
 
+{ Repaint the console for ANSI mode. }
 procedure redrawforansi;
 begin
    topscr;

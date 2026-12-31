@@ -1,3 +1,4 @@
+{ Modem control and the waiting-for-call screen. }
 {$A+,B+,F+,I+,L+,O+,R-,S-,V-}
 unit wfcmenu;
 
@@ -19,16 +20,17 @@ type Twfc = record
    x,
    y,
    n,
-   h : byte;
+   h : byte;  { Menu layout coordinates }
 end;
 var
-  lactive : real;
-  blankmenunow : boolean;
+  lactive : real;  { Last activity time }
+  blankmenunow : boolean;  { Request screen blanking }
   dt,
   ddt,
-  lastkeypress : datetimerec;
-  wfc : Twfc;
+  lastkeypress : datetimerec;  { Time of last keypress }
+  wfc : Twfc;  { Waiting screen state }
 
+{ Define waiting screen commands. }
 procedure wfcmdefine;
 begin
    etoday:=0;
@@ -78,14 +80,16 @@ begin
    end;
 end;
 
+{ Handle an incoming caller. }
 procedure getcallera(var c:char; var chkcom:boolean);
 var rl,
     rl1:real;
     s:astr;
     mdm,
     mdmr,
-    mdmc:string;
-    ring:boolean;
+    mdmc:string;  { Modem response buffer }
+    ring:boolean;  { Incoming ring detected }
+  { Decode a modem result code. }
   procedure getresultcode(rs:astr);
   var i,j:integer;
   begin
@@ -145,6 +149,7 @@ var rl,
    end;
   end;
 
+  { Display the waiting menu bar. }
   procedure wmb(s:astr);
   begin
     sprint('|07'+s[1]+'|15'+copy(s,2,length(s)-1));
@@ -212,8 +217,9 @@ begin
   end;
 end;
 
+{ Service the console while waiting for a call. }
 procedure wfcmenu1;
-var  wfcFile : file;
+var  wfcFile : file;  { Stream for status }
 begin
    window(1,1,80,25);
    cursoron(FALSE);
@@ -227,22 +233,23 @@ begin
 end;
 
 
+{ Service the console while waiting for a call. }
 procedure wfcmenus(wanthangup:boolean);
-var u:userrec;
-    times:integer;
+var u:userrec;  { Caller account }
+    times:integer;  { Attempt count }
     ltime,
     s,
-    wfcmessage:astr;
+    wfcmessage:astr;  { Waiting screen status line }
     rr,
     rl,
     rl1,
     rl2,
-    lastinit:real;
+    lastinit:real;  { Last modem initialization }
     i,
     j,
     k,
     sk,
-    rcode:integer;
+    rcode:integer;  { Process exit status }
     c,
     c1,
     c2:char;
@@ -252,18 +259,19 @@ var u:userrec;
     chkcom,
     tdoneafternext,
     oldphoneoffhook,
-    sysopfo:boolean;
+    sysopfo:boolean;  { Sysop file open }
 
+   { Initialize the waiting screen. }
    procedure i1;
    var s:astr;
        rl,
-       rl1:real;
-       tryc:integer;
+       rl1:real;  { Timer sample }
+       tryc:integer;  { Attempt counter }
        c,
-       isc:char;
+       isc:char;  { Key pressed }
        mdm:string;
-       done:boolean;
-       tries : byte;
+       done:boolean;  { Loop exit flag }
+       tries : byte;  { Attempt count }
    begin
       tries := 0;
       if ((modemr.init<>'') and (answerbaud=0) and (not localioonly)) then begin
@@ -308,6 +316,7 @@ var u:userrec;
       com_flush_rx;
    end;
 
+   { Take the modem off hook. }
    procedure takeoffhook;
    begin
       if (not localioonly) then begin
@@ -317,10 +326,11 @@ var u:userrec;
       end;
    end;
 
+  { Signal the operator. }
   procedure beephim;
   var rl,
-      rl1 : real;
-      ch:char;
+      rl1 : real;  { Timer sample }
+      ch:char;  { Input character }
   begin
     takeoffhook;
     rl:=timer;
@@ -336,6 +346,7 @@ var u:userrec;
     i1;
   end;
 
+  { Compact message storage. }
   procedure packallbases;
   var b:boolean;
   begin
@@ -349,8 +360,9 @@ var u:userrec;
     sysoplog('Packed the message bases');
   end;
 
+  { Check for scheduled events that are due. }
   procedure chkevents;
-  var i,rcode:integer;
+  var i,rcode:integer;  { Process exit status }
   begin
     if (checkevents(0)<>0) then
       for i:=0 to numevents do begin
@@ -398,6 +410,7 @@ var u:userrec;
       end;
   end;
 
+  { Dismiss the menu. }
   procedure closemenu;
   begin
     if (status^.localscreensec) then wantout:=FALSE;
@@ -407,15 +420,16 @@ var u:userrec;
 
 type typeListItems = array[1..20] of string[21];
 Var
-  list : ^typeListItems;
+  list : ^typeListItems;  { Pointer to list }
   Cont,
   NumItems,
   pos,
   first,
-  cur:byte;
-  MenuC:Char;
-  Pause:Boolean;
+  cur:byte;  { Current selection }
+  MenuC:Char;  { Menu c character }
+  Pause:Boolean;  { Pause requested }
 
+{ Initialize menu choices. }
 Procedure InitItems;
 begin
   new(list);
@@ -442,8 +456,9 @@ begin
   NumItems := 20;
 end;
 
+{ Dispatch the chosen command. }
 procedure runoption(item : byte);
-var cnfc : char;
+var cnfc : char;  { Cnfc character }
 begin
    if item in [1..20] then begin
       cursoron(true);

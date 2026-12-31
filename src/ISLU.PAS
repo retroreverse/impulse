@@ -1,3 +1,4 @@
+{ Script compilation and decoding. }
 {$A+,B+,F+,I+,L+,O+,R-,S-,V-}
 { impulse script language compiler }
 unit ISLU;
@@ -8,11 +9,12 @@ procedure islD(fn : string);
 
 implementation
 var
-  isl_text : text;
-  isl_bin  : text;
+  isl_text : text;  { Working text stream }
+  isl_bin  : text;  { Working text stream }
   infile ,
-  outfile : string;
+  outfile : string;  { Output filename }
 
+{ Report an interpreter error. }
 procedure error(err : byte);
 begin
    sprint('ERROR - ');
@@ -25,12 +27,14 @@ begin
 end;
 
 
+{ Compile a script. }
 procedure islC(fn : string);
-var curline : string;
+var curline : string;  { Active line number }
 
+  { Compile one script line. }
   function comp_line(s : string) : string;
-  var cnt : byte;
-      result : string;
+  var cnt : byte;  { Number of entries }
+      result : string;  { Operation result }
   begin
      result := '';
      for cnt := 1 to length(s) do result := result + chr(255 - ord(s[cnt]));
@@ -63,12 +67,14 @@ begin
    close(isl_text);
 end;
 
+{ Decode a compiled script. }
 procedure islD(fn : string);
-var curline : string;
+var curline : string;  { Active line number }
 
+  { Decode one script line. }
   function decomp_line(s : string) : string;
-  var cnt : byte;
-      result : string;
+  var cnt : byte;  { Number of entries }
+      result : string;  { Operation result }
   begin
     result := '';
     for cnt := 1 to length(s) do result := result + chr(255 - ord(s[cnt]));

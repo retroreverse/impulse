@@ -1,3 +1,4 @@
+{ Session accounting and daily maintenance. }
 {$A+,B+,F+,I+,L+,O+,R-,S-,V-}
 unit logon2;
 
@@ -13,24 +14,27 @@ procedure logon;
 procedure logoff;
 implementation
 
+{ Start the caller session. }
 procedure logon;
-var lcallf:file of lcallers;
-    lcall:lcallers;
-    lng:longint;
+var lcallf:file of lcallers;  { File of lcallers records }
+    lcall:lcallers;  { Previous call time }
+    lng:longint;  { Data length }
     {lcts,hilc,}vna,z,rcode:integer;
     c:char;
-    lastinit:boolean;
-    nuvfile:file of nuvrec;
-    anyyet,votedyet:boolean;
+    lastinit:boolean;  { Last modem initialization }
+    nuvfile:file of nuvrec;  { File of nuv records }
+    anyyet,votedyet:boolean;  { Anyyet flag, Votedyet flag }
     i:integer;
-    thisnuv:nuvrec;
+    thisnuv:nuvrec;  { New user ballot }
 
+  { Compute time reserved for upcoming events. }
   procedure findchoptime;
-  var lng,lng2,lng3:longint;
+  var lng,lng2,lng3:longint;  { Data length, Intermediate totals }
 
+    { Calculate time spent online. }
     procedure onlinetime;
-    var dt:datetimerec;
-        secs:longint;
+    var dt:datetimerec;  { Calendar and clock fields }
+        secs:longint;  { Elapsed seconds }
     begin
       secs:=trunc(nsl);
       dt.day:=secs div 86400; secs:=secs-(dt.day*86400);
@@ -234,9 +238,10 @@ begin
   fastlogon:=FALSE;
 end;
 
+{ End the caller session. }
 procedure logoff;
-var ddt,dt:datetimerec;
-    i,tt,rcode:integer;
+var ddt,dt:datetimerec;  { Calendar and clock fields }
+    i,tt,rcode:integer;  { Transfer time, Process exit status }
 begin
   if ((useron) and (usernum>0)) then
     if (exist('logoff.bat')) then

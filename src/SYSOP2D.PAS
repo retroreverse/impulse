@@ -1,3 +1,4 @@
+{ General system settings. }
 {$A+,B+,D-,E+,F+,I+,L+,N-,O+,R-,S-,V-}
 { system variables }
 unit sysop2d;
@@ -12,11 +13,12 @@ procedure pogenvar;
 
 implementation
 
+{ Edit general BBS settings. }
 procedure pogenvar;
 var c:char;
     i:integer;
     bbb:byte;
-    done:boolean;
+    done:boolean;  { Loop exit flag }
 begin
    done:=FALSE;
    repeat

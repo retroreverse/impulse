@@ -12,10 +12,11 @@ procedure ponode;
 
 implementation
 
+{ Edit node settings. }
 procedure ponode;
-var fidorf:file of fidorec;
+var fidorf:file of fidorec;  { File of fido records }
     c:char;
-    done,changed:boolean;
+    done,changed:boolean;  { Loop exit flag, Unsaved edits }
 begin
    done:=FALSE;
    repeat

@@ -1,3 +1,4 @@
+{ Bulletins and BBS listings. }
 { Misc. Junk }
 {$R-,S-,I-,F+,V-,B-,N-,L+,O+ }
 unit misc2;
@@ -16,9 +17,10 @@ procedure bbsListAdd;
 implementation
 
 
+{ Offer the bulletin list and display selected entries. }
 procedure bulletins(par:astr);
-var filv:text;
-    main,subs,s:astr;
+var filv:text;  { Working text stream }
+    main,subs,s:astr;  { Argument to printf, Subs text }
     i:integer;
 begin
    nl;
@@ -49,6 +51,7 @@ begin
       until ((s='Q') or (hangup));
 end;
 
+{ Display the current account. }
 procedure yourinfo;
 begin
    cls;
@@ -56,10 +59,11 @@ begin
    pauseScr;
 end;
 
+{ Display the BBS directory. }
 procedure bbsListView;
-Var pos:byte;
-    RecF:File of bbsrec;
-    RecFi:bbsRec;
+Var pos:byte;  { Byte offset }
+    RecF:File of bbsrec;  { File of bbs records }
+    RecFi:bbsRec;  { BBS directory entry }
 Begin
    Assign(Recf,status^.gfilepath+'BBSLIST.DAT');
    {$I-} reset(recf); {$I+}
@@ -88,7 +92,9 @@ Begin
    close(recf);
 End; {viewlist}
 
+{ Add a directory entry. }
 procedure bbsListAdd;
+   { Read directory information. }
    Function InputInf(Q:String;Len:Byte):String;
    Var Tmp:String[30];
    Begin
@@ -97,8 +103,8 @@ procedure bbsListAdd;
       InputInf:=Tmp;
    End;
 
-var recF : file of bbsRec;
-    recFi : bbsrec;
+var recF : file of bbsRec;  { File of bbs records }
+    recFi : bbsrec;  { BBS directory entry }
 
 Begin
    Assign(Recf,status^.gfilepath+'BBSLIST.DAT');

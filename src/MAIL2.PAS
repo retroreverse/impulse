@@ -1,3 +1,4 @@
+{ Private mail handling. }
 {$A+,B+,D-,F+,I+,L+,O+,R-,S-,V-}
 unit mail2;
 
@@ -17,6 +18,7 @@ implementation
 
 uses misc3, misc5;
 
+{ Compose and send private mail. }
 procedure ssmail(mstr:astr);
 begin
    if (mstr='') then smail(FALSE)
@@ -27,20 +29,23 @@ begin
    end;
 end;
 
+{ Compose and send private mail. }
 procedure smail(massmail:boolean);
-var u,u2:userrec;
-    mheader:mheaderrec;
-    mixr:msgindexrec;
+var u,u2:userrec;  { Caller account }
+    mheader:mheaderrec;  { Message header }
+    mixr:msgindexrec;  { Message index entry }
     na:array[1..20] of word;
-    massacs,s:string;
+    massacs,s:string;  { Access filter for recipients }
     i,nac,x:integer;
-    stype:byte;
-    abort,next,ok:boolean;
+    stype:byte;  { Search mode }
+    abort,next,ok:boolean;  { Cancellation requested, Skip to the next entry, Operation succeeded }
 
+   { Check the selected recipient. }
    procedure checkitout(var x:integer; showit:boolean);
    var i,ox:integer;
        b:boolean;
 
+      { Process a user note. }
       procedure unote(s:string);
       begin
          if (showit) then print('[> '+caps(u.name)+' #'+cstr(x)+': '+s);
@@ -94,6 +99,7 @@ var u,u2:userrec;
          end;
    end;
 
+   { Deliver the composed letter. }
    procedure sendit(x:integer);
    begin
       checkitout(x,FALSE);
@@ -131,6 +137,7 @@ var u,u2:userrec;
       newmix(mixr);
    end;
 
+   { Process the selected mail action. }
    procedure doit;
    var s:string;
        i,x:integer;
@@ -257,21 +264,23 @@ begin
    end;
 end;
 
+{ Compose and send private mail. }
 procedure email1(x:integer; ftit:string);
-var tt:text;
-    u:userrec;
-    pinfo:pinforec;
-    mheader:mheaderrec;
-    mixr:msgindexrec;
-    ss,fto:string;
+var tt:text;  { Transfer time }
+    u:userrec;  { Caller account }
+    pinfo:pinforec;  { Reader position data }
+    mheader:mheaderrec;  { Message header }
+    mixr:msgindexrec;  { Message index entry }
+    ss,fto:string;  { File recipient }
     i,t,e,cp:integer;
     a:anontyp;
-    s,tousers:astr;
-    us:userrec;
+    s,tousers:astr;  { Tousers text }
+    us:userrec;  { Caller account }
     bb:byte;
-    totload:longint;
-    b,ok,wasanon:boolean;
+    totload:longint;  { Total entries loaded }
+    b,ok,wasanon:boolean;  { Operation succeeded, Wasanon flag }
 
+  { Report why the request cannot proceed. }
   procedure nope(s:astr);
   begin
     if ok then begin nl; print(s); end;
@@ -352,16 +361,19 @@ begin
   loadpinfo(pinfo);
 end;
 
+{ Compose and send private mail. }
 procedure email(x:integer);
 begin
    email1(x,'');
 end;
 
+{ Compose and send private mail. }
 procedure imail(x:integer);
-var u:userrec;
+var u:userrec;  { Caller account }
     i:integer;
     b,xx:boolean;
 
+   { Report why the request cannot proceed. }
    procedure nope(s:string);
    begin
       if (not xx) then begin

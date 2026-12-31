@@ -1,3 +1,4 @@
+{ Transfer protocols and batch downloads. }
 {$A+,B+,F+,I+,L+,O+,R-,S-,V-}
 unit file6;
 
@@ -24,6 +25,7 @@ implementation
 
 uses file8;
 
+{ Remove a queued download. }
 procedure delbatch(n:integer);
 var c:integer;
 begin
@@ -34,8 +36,9 @@ begin
    end;
 end;
 
+{ Read a protocol selection key. }
 procedure mpkey(var s:astr);
-var sfqarea,smqarea:boolean;
+var sfqarea,smqarea:boolean;  { Result of fqarea, Result of mqarea }
 begin
    sfqarea:=fqarea;
    smqarea:=mqarea;
@@ -46,6 +49,7 @@ begin
    mqarea:=smqarea;
 end;
 
+{ Format a protocol detail line. }
 function bproline2(cline:astr):astr;
 var s:astr;
 begin
@@ -54,6 +58,7 @@ begin
    bproline2:=s;
 end;
 
+{ Format a protocol heading. }
 function bproline1(cline:astr):astr;
 var s,s1:astr;
 begin
@@ -65,6 +70,7 @@ begin
    bproline1:=bproline2(s);
 end;
 
+{ Format a protocol listing entry. }
 procedure bproline(var cline:astr; filespec:astr);
 const lastpos:integer=-1;
 begin
@@ -78,6 +84,7 @@ begin
    end;
 end;
 
+{ Test whether the protocol is available. }
 function okprot(prot:protrec; ul,dl,batch,resume:boolean):boolean;
 var s:astr;
 begin
@@ -96,10 +103,11 @@ begin
    okprot:=TRUE;
 end;
 
+{ List available transfer protocols. }
 procedure showprots(ul,dl,batch,resume:boolean);
 var s:astr;
     i:integer;
-    abort,next:boolean;
+    abort,next:boolean;  { Cancellation requested, Skip to the next entry }
 begin
    nofile:=TRUE;
    begin
@@ -128,10 +136,11 @@ end;
      (-10):Quit   (-11):Next    (-12):Batch       (-99):Invalid (or no access)
    else, the protocol #
 *)
+{ Look up the selected protocol. }
 function findprot(cs:astr; ul,dl,batch,resume:boolean):integer;
 var s:astr;
     i:integer;
-    done:boolean;
+    done:boolean;  { Loop exit flag }
 begin
    findprot:=-99;
    if (cs='') then exit;
@@ -169,20 +178,22 @@ begin
    end;
 end;
 
+{ Send the queued downloads. }
 procedure batchdl;
 var batfile,tfil:text;  {@4 file list file}
-    xferstart,xferend,tooktime,batchtime1:datetimerec;
-    nfn,snfn,s,s1,s2,i,logfile:astr;
-    st,tott,tooktime1:real;
-    tblks,tblks1,cps,lng:longint;
-    tpts,tpts1,tnfils,tnfils1:integer;
-    sx,sy,hua,n,p,toxfer,rcode:integer;
+    xferstart,xferend,tooktime,batchtime1:datetimerec;  { Calendar and clock fields }
+    nfn,snfn,s,s1,s2,i,logfile:astr;  { Destination filename, Snfn text, Transfer log path }
+    st,tott,tooktime1:real;  { Elapsed transfer time, Transfer time subtotal }
+    tblks,tblks1,cps,lng:longint;  { Block count, Transfer subtotal, Characters per second, Data length }
+    tpts,tpts1,tnfils,tnfils1:integer;  { Total points, Transfer subtotal, File count }
+    sx,sy,hua,n,p,toxfer,rcode:integer;  { Saved cursor position, Pending transfer size, Process exit status }
     c:char;
-    swap,hangafter,done1,dok,kabort,nomore,readlog:boolean;
+    swap,hangafter,done1,dok,kabort,nomore,readlog:boolean;  { Loop control, cancellation and selection state }
 
+   { Update batch accounting. }
    procedure addnacc(i:integer; s:astr);
-   var f:ulfrec;
-       oldboard,pl,rn:integer;
+   var f:ulfrec;  { File directory entry }
+       oldboard,pl,rn:integer;  { Previous selection to restore, File record position or block count, Record number }
    begin
       if (i<>-1) then begin
          oldboard:=fileboard;
@@ -201,19 +212,22 @@ var batfile,tfil:text;  {@4 file list file}
       end;
    end;
 
+   { Trim trailing spaces. }
    procedure chopoffspace(var s:astr);
    begin
       if (pos(' ',s)<>0) then s:=copy(s,1,pos(' ',s)-1);
    end;
 
+   { Determine whether the transfer succeeded. }
    procedure figuresucc;
-   var filestr,statstr:astr;
-       foundit:boolean;
+   var filestr,statstr:astr;  { Transfer log filename field, Transfer log status field }
+       foundit:boolean;  { Match located }
 
 
+      { Determine whether the transfer succeeded. }
       function wasok:boolean;
       var i:integer;
-          foundcode:boolean;
+          foundcode:boolean;  { Matching result code found }
       begin
          foundcode:=FALSE;
          for i:=1 to 6 do
@@ -446,15 +460,16 @@ begin
    end;
 end;
 
+{ Display the download queue. }
 procedure listbatchfiles;
 var tot:record
-          pts:integer;
-          blks:longint;
-          tt:real;
+          pts:integer;  { File credits }
+          blks:longint;  { Block count }
+          tt:real;  { Transfer time }
         end;
     s:astr;
     i:integer;
-    abort,next:boolean;
+    abort,next:boolean;  { Cancellation requested, Skip to the next entry }
 begin
    if (numbatchfiles=0) then begin
       nl;
@@ -495,6 +510,7 @@ begin
    end;
 end;
 
+{ Remove selected downloads. }
 procedure removebatchfiles;
 var s:astr;
     i:integer;
@@ -517,6 +533,7 @@ begin
    until (s<>'?');
 end;
 
+{ Empty the transfer queue. }
 procedure clearbatch;
 begin
    nl;

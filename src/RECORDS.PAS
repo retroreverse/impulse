@@ -1,3 +1,4 @@
+{ Shared record layouts and limits. }
 Unit Records;
 
 Interface
@@ -809,19 +810,19 @@ type
   oneLineRec = string[70];
   ansiBufType = array[1..maxBufSize] of char;
    mciType = record
-      isAction : boolean;
-      action : procedure;
-      code : array[1..2] of char;
-      value : string[80];
+      isAction : boolean;  { Action command enabled }
+      action : procedure;  { Node activity }
+      code : array[1..2] of char;  { Result code }
+      value : string[80];  { Stored setting }
    end;
 
    BBSrec=Record
-      Name:String[30];
-      Speed:String[5];
-      Soft:String[8];
-      Phone:String[12];
-      Comment:String[30];
-      Sysop:String[10];
+      Name:String[30];  { Display name }
+      Speed:String[5];  { Connection rate }
+      Soft:String[8];  { BBS software }
+      Phone:String[12];  { Contact number }
+      Comment:String[30];  { Additional information }
+      Sysop:String[10];  { Operator name }
    end;
    stringType = array[1..maxStrings] of string[80];
 

@@ -1,3 +1,4 @@
+{ Display color schemes. }
 { Color Configuration }
 {$A+,B+,D-,E+,F+,I+,L+,N-,O+,R-,S-,V-}
 unit sysop2z;
@@ -13,10 +14,11 @@ procedure pocolors;
 
 implementation
 
+{ Configure display colors. }
 procedure pocolors;
-var u:userrec;
+var u:userrec;  { Caller account }
     c:char;
-    done,col:boolean;
+    done,col:boolean;  { Loop exit flag, Result of color }
 begin
    reset(uf);
    seek(uf,1);
