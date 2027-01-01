@@ -40,6 +40,12 @@ Outputs are written to `BUILD\IMP.EXE`, `BUILD\IMP.OVR`, and `BUILD\IMP.MAP` (or
 
 The original DOS distribution archive (`imp71.zip` (614,502 B)) is attached to this repository's **GitHub Releases** so you have all default menus, data files, ANSI screens, and documentation needed to run the BBS. Extract the original archive into a DOS / DOSBox directory and replace the `.EXE` / `.OVR` files with the freshly compiled binaries from `BUILD\`.
 
+## Lineage & Source Provenance
+
+- **BBS Lineage:** WWIV / Telegard / Renegade lineage (`WWIV -> Telegard 2.5 -> Renegade -> Impulse BBS`)
+- **Surviving Original / Donor Source:** Partial/released Impulse 7.1 source (`imp71src`, including `IMP.MAP`) plus sibling lineage source (`Renegade Y2K`, `Iniquity 2.6`, `Telegard 2.5`)
+- **Original vs. Reconstructed Coverage:** 83 / 99 units (**83.8%**) match surviving Impulse / lineage donor source; the remaining 16 / 99 units (**16.2%**) were reconstructed or reconciled directly from the v7.1 binary (see [`docs/LINEAGE_MAP.md`](docs/LINEAGE_MAP.md) for the full unit-by-unit breakdown).
+
 ## Preservation & Rights Disclaimer
 
 I claim **no ownership, copyright, or rights of any kind** over this software or this reconstructed source code. All rights remain with the original author(s) and rights holder(s).
